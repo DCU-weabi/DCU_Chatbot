@@ -1,0 +1,20 @@
+.message {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.user {
+  background-color: var(--dcu-blue);
+  color: var(--dcu-white);
+  align-self: flex-end;
+}
+
+.guest {
+  background-color: #f1f3f5;
+  color: #333;
+  align-self: flex-start;
+}

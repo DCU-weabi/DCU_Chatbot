@@ -1,0 +1,17 @@
+.profile {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+  background-color: var(--dcu-profile);
+}
+
+.profile strong {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.profile span {
+  color: var(--dcu-profile);
+}
