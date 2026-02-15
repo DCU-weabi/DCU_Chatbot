@@ -1,0 +1,26 @@
+.header {
+  height: 60px;
+  background-color: #0a3d91;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.select {
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: none;
+}

@@ -1,0 +1,23 @@
+:root {
+  --dcu-blue: #014099;
+  --dcu-white: #fff;
+  --dcu-yellow: #FFCB06;
+  --dcu-profile: #d5d5d5;
+  
+  --chat-blue: #D4F8FF;
+  --inputbox-color: #969696;
+
+  --button-hover: rgba(255, 255, 255, 0.1);
+  
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans KR", sans-serif;
+}

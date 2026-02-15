@@ -1,0 +1,55 @@
+.wrapper {
+  height: 100vh;
+  background-color: var(--dcu-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  background-color: var(--dcu-blue);
+  width: 900px;
+  height: 600px;
+  border-radius: 30px;
+  padding: 60px;
+  text-align: center;
+  color: var(--dcu-white);
+}
+
+.title {
+  font-size: 42px;
+  margin-bottom: 60px;
+}
+
+.roles {
+  display: flex;
+  justify-content: center;
+  gap: 120px;
+}
+
+.roleItem {
+  cursor: pointer;
+  text-align: center;
+  padding: 20px;
+  border-radius: 20px;
+  transition: 0.2s;
+}
+
+.roleItem img {
+  width: 150px;
+  height: auto;
+}
+
+.roleItem span {
+  display: block;
+  margin-top: 20px;
+  font-size: 28px;
+}
+
+.roleItem:hover {
+  transform: translateY(-6px);
+}
+
+.active {
+  border: 3px solid var(--dcu-white);
+}

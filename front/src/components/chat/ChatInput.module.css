@@ -1,0 +1,69 @@
+.wrapper {
+  padding: 16px;
+  position: relative;
+}
+
+.box {
+  position: relative;
+  background-color: var(--dcu-white);
+  border: 1px solid #e0e0e0;
+  border-radius: 18px;
+  padding: 14px 16px;
+  padding-right: 72px; 
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.textarea {
+  border: none;
+  resize: none;
+  outline: none;
+  font-size: 18px;
+  color: var(--inputbox-color);
+  width: 100%;
+}
+
+.textarea::placeholder {
+  color: var(--inputbox-color);
+}
+
+.icons {
+  display: flex;
+  gap: 14px;
+}
+
+.icons button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #9e9e9e;
+  cursor: pointer;
+}
+
+.icons button:hover {
+  color: #555;
+}
+
+.send {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  bottom: 14px;
+
+  width: 44px;
+  background-color: var(--dcu-blue);
+  color: var(--dcu-white);
+  border: none;
+  border-radius: 10px; 
+  font-size: 18px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send:hover {
+  background-color: var(--dcu-blue);
+}

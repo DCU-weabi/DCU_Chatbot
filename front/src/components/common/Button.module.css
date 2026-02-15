@@ -1,0 +1,27 @@
+.button {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  border: none;
+}
+
+.primary {
+  background-color: #0a3d91;
+  color: white;
+}
+
+.primary:hover {
+  background-color: #08306f;
+}
+
+.outline {
+  background-color: white;
+  color: #0a3d91;
+  border: 1px solid #0a3d91;
+}
+
+.outline:hover {
+  background-color: #f0f4ff;
+}
