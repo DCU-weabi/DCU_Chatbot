@@ -1,7 +1,7 @@
 import ChatHeader from "./ChatHeader";
 import ChatList from "./ChatList";
 import ChatInput from "./ChatInput";
-import type { ChatMessageType } from "./ChatMessage";
+import type { ChatMessageType } from "@/types/chat";
 import styles from "./ChatContainer.module.css";
 
 interface Props {

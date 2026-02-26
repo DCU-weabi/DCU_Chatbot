@@ -1,5 +1,9 @@
 .header {
-  padding: 12px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--dcu-profile);
   font-weight: bold;
+}
+
+.header h3{
+  padding: 8px;
+  margin: 0;
 }

@@ -17,12 +17,14 @@
 }
 
 .logoArea {
-  margin-bottom: 40px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .logo {
-  width: 80px;
-  margin-bottom: 20px;
+  width: 150px;
 }
 
 .logoArea h1 {
@@ -48,6 +50,12 @@
   font-size: 18px;
   background-color: var(--dcu-white);
   outline: none;
+}
+
+.errorText {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #d12f2f;
 }
 
 .loginBtn {

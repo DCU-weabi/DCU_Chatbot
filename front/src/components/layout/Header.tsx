@@ -7,7 +7,11 @@ interface HeaderProps {
 export default function Header({ isLogin }: HeaderProps) {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>대구가톨릭대학교</h1>
+      <div className={styles.left}>
+        <img src="/img/dcu_logo.png" alt="대구가톨릭대학교 로고"></img>
+        <h1 className={styles.title}>대구가톨릭대학교</h1>
+      </div>
+
       <div className={styles.actions}>
         {isLogin ? "LogOut" : "Login"}
         <select className={styles.select}>

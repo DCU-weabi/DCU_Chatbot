@@ -1,9 +1,5 @@
 import styles from "./ChatMessage.module.css";
-
-export interface ChatMessageType {
-  role: "user" | "guest";
-  content: string;
-}
+import type { ChatMessageType } from "@/types/chat";
 
 export default function ChatMessage({ role, content }: ChatMessageType) {
   return (
