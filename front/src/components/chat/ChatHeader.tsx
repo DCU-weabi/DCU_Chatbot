@@ -3,7 +3,7 @@ import styles from "./ChatHeader.module.css";
 export default function ChatHeader() {
   return (
     <div className={styles.header}>
-      <span>Chat</span>
+      <h3>Chat</h3>
     </div>
   );
 }

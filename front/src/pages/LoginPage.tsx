@@ -7,21 +7,31 @@ export default function LoginPage() {
 
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = () => {
-    if (!id || !pw) return;
-    navigate("/home");
+  const TEST_ID = "admin";
+  const TEST_PW = "1234";
+
+   const handleLogin = () => {
+    if (!id.trim() || !pw.trim()) {
+      setError("아이디/비밀번호를 입력하세요.");
+      return;
+    }
+
+    if (id === TEST_ID && pw === TEST_PW) {
+      setError(null);
+      navigate("/home");
+      return;
+    }
+
+    setError("아이디 또는 비밀번호가 올바르지 않습니다.");
   };
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>
         <div className={styles.logoArea}>
-          <img
-            src="/images/logo.png"
-            alt="DCU Logo"
-            className={styles.logo}
-          />
+          <img src="/img/dcu_logo.png" alt="DCU Logo" className={styles.logo} />
           <h1>대구가톨릭대학교</h1>
         </div>
 
@@ -31,6 +41,9 @@ export default function LoginPage() {
             placeholder="아이디를 입력하세요."
             value={id}
             onChange={(e) => setId(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleLogin();
+            }}
           />
         </div>
 
@@ -41,8 +54,13 @@ export default function LoginPage() {
             placeholder="비밀번호를 입력하세요."
             value={pw}
             onChange={(e) => setPw(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleLogin();
+            }}
           />
         </div>
+
+        {error && <p className={styles.errorText}>{error}</p>}
 
         <button className={styles.loginBtn} onClick={handleLogin}>
           로그인

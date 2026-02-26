@@ -1,8 +1,13 @@
 .sidebar {
-  width: 240px;
-  border-right: 1px solid #e5e7eb;
+  width: 260px;
+  height: 100%;
+  border-right: 1px solid var(--dcu-profile);
   padding: 12px;
-  background: #fff;
+  background: var(--dcu-white);
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
 }
 
 .search {
@@ -23,7 +28,9 @@
 }
 
 .section {
-  margin-top: 16px;
+  margin-top: 20px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .label {
@@ -39,4 +46,10 @@
 
 .list li {
   padding: 4px 0;
+}
+
+.sidebar_footer {
+  border-top: 1px solid var(--dcu-profile);
+  padding-top: 12px;
+  background-color: var(--dcu-white);
 }

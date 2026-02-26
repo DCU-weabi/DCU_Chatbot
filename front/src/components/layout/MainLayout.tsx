@@ -1,5 +1,5 @@
 import Header from "./Header";
-import Sidebar from "./sidebar";
+import Sidebar from "./Sidebar";
 import styles from "./MainLayout.module.css";
 
 interface Props {
