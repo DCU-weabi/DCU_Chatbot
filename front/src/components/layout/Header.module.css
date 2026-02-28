@@ -1,7 +1,7 @@
 .header {
   height: 60px;
-  background-color: #0a3d91;
-  color: white;
+  background-color: var(--dcu-blue);
+  color: var(--dcu-white);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -31,7 +31,10 @@
 }
 
 .select {
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px;
   border: none;
+  color: var(--dcu-blue);
 }

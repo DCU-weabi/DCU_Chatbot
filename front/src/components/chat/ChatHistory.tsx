@@ -1,28 +1,32 @@
 import styles from "./ChatHistory.module.css";
 
-interface Props {
-  chats?: {
-    id: number;
-    content: string;
-  }[];
+interface ChatItem {
+  id: number;
+  title: string;
+  description: string;
 }
 
-export default function ChatHistory({ chats = [] }: Props) {
+interface Props {
+  chats?: ChatItem[];
+  onSelect: (id: number) => void;
+}
+
+export default function ChatHistory({ chats = [], onSelect }: Props) {
   return (
     <section className={styles.container}>
-      <h1>Chat</h1>
+      <h1 className={styles.heading}>Chat</h1>
 
       <div className={styles.list}>
-        {chats.map((chat) => {
-          const [title, description] = chat.content.split("\n");
-
-          return (
-            <div key={chat.id} className={styles.box}>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </div>
-          );
-        })}
+        {chats.map((chat) => (
+          <div
+            key={chat.id}
+            className={styles.box}
+            onClick={() => onSelect(chat.id)}   
+          >
+            <h3 className={styles.title}>{chat.title}</h3>
+            <p className={styles.description}>{chat.description}</p>
+          </div>
+        ))}
       </div>
     </section>
   );

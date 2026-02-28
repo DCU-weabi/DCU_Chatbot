@@ -1,1 +1,9 @@
-{}
+{
+  "header": {
+    "login": "Login",
+    "logout": "LogOut"
+  },
+  "chat": {
+    "title": "Welcome to DCU Chatbot."
+  }
+}

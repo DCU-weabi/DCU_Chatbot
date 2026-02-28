@@ -2,4 +2,11 @@
   flex: 1;
   padding: 16px;
   overflow-y: auto;
+
+  scrollbar-width: none;      
+  -ms-overflow-style: none; 
+}
+
+.list::-webkit-scrollbar {
+  display: none;              
 }

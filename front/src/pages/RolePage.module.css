@@ -48,8 +48,7 @@
 
 .roleItem:hover {
   transform: translateY(-6px);
-  background-color: var(--dcu-white);
-  color: var(--dcu-blue);
+  border: 3px solid var(--dcu-white);
 }
 
 .active {
