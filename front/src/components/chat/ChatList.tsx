@@ -16,6 +16,7 @@ export default function ChatList({ messages }: Props) {
     <div className={styles.list}>
       {messages.map((msg) => (
         <ChatMessage
+          id={msg.id}
           role={msg.role}
           content={msg.content}
         />

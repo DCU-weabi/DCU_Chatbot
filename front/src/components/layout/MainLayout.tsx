@@ -9,7 +9,7 @@ interface Props {
 export default function MainLayout({ children }: Props) {
   return (
     <div className={styles.layout}>
-      <Header isLogin={false} />
+      <Header/>
       <div className={styles.body}>
         <Sidebar />
         <div className={styles.content}>

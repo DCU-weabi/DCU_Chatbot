@@ -1,8 +1,19 @@
 .container {
   flex: 1;
-  border: 2px solid black;
-  border-radius: 30px;
-  padding: 30px;
+  border: 1px solid var(--dcu-profile);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.heading {
+  font-size: 32px;
+  margin: 0 0 24px 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .list {
@@ -12,14 +23,16 @@
 }
 
 .box {
-  background: #b8d3dc;
+  background: var(--chat-blue);
   border-radius: 30px;
-  padding: 24px;
+  padding: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
 }
 
 .box h3 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .box p {

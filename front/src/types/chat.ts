@@ -1,4 +1,7 @@
+export type MessageRole = "user" | "chatbot";
+
 export interface ChatMessageType {
-  role: "user" | "guest";
+  id: number;
+  role: MessageRole;
   content: string;
 }
