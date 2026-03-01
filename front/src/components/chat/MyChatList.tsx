@@ -1,23 +1,29 @@
 import styles from "./MyChatList.module.css";
+import { useChatStore } from "@/stores/chatStore";
 
-const dummyChats = [
-  "졸업학점 관련 질문",
-  "봉사활동 신청 방법",
-  "기숙사 외박 신청 방법",
-  "학과사무실 위치",
-  "균형교양 교과목",
-  "성적증명서 발급 방법",
-];
+export default function MyChatList() {
+  const { chatRooms, selectChat } = useChatStore();
 
-export default function LeftPanel() {
+  if (chatRooms.length === 0) {
+    return (
+      <div className={styles.empty}>
+        아직 채팅 기록이 없습니다.
+      </div>
+    );
+  }
   return (
     <aside className={styles.panel}>
-      <h3>내 채팅</h3>
-      <ul>
-        {dummyChats.map((chat) => (
-          <li key={chat}>{chat}</li>
-        ))}
-      </ul>
+      <ul className={styles.list}>
+      {chatRooms.map((room) => (
+        <li
+          key={room.id}
+          className={styles.item}
+          onClick={() => selectChat(room.id)}
+        >
+          {room.title}
+        </li>
+      ))}
+    </ul>
     </aside>
   );
 }

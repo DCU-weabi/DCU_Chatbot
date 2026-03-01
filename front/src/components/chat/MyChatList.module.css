@@ -3,12 +3,8 @@
   background: var(--dcu-white);
   border-radius: 20px;
   position: relative;
-  padding: 8px;          
+  padding: 0 8px;          
   box-sizing: border-box;
-}
-
-.panel h3 {
-  margin: 0 0 12px 0;
 }
 
 .panel ul {
@@ -18,9 +14,7 @@
 }
 
 .panel li {
-  padding: 8px 0;
   cursor: pointer;
-
   position: static;
 
   width: 100%;
@@ -29,4 +23,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.panel li:hover {
+  background: var(--hover-color);
 }

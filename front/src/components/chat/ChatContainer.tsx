@@ -3,11 +3,11 @@ import ChatHeader from "./ChatHeader";
 import ChatList from "./ChatList";
 import ChatEmpty from "./ChatEmpty";
 import ChatInput from "./ChatInput";
-import type { ChatMessageType } from "@/types/chat";
+import type { ChatMessage } from "@/types/chat";
 import styles from "./ChatContainer.module.css";
 
 interface Props {
-  messages: ChatMessageType[];
+  messages: ChatMessage[];
   onSend: (msg: string) => void;
   onBack?: () => void;
   isLoading?: boolean;
