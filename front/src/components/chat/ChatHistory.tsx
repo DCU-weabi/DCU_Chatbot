@@ -1,13 +1,8 @@
 import styles from "./ChatHistory.module.css";
-
-interface ChatItem {
-  id: number;
-  title: string;
-  description: string;
-}
+import type { ChatRoom } from "@/types/chat";
 
 interface Props {
-  chats?: ChatItem[];
+  chats?: ChatRoom[];
   onSelect: (id: number) => void;
 }
 
@@ -17,16 +12,23 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
       <h1 className={styles.heading}>Chat</h1>
 
       <div className={styles.list}>
-        {chats.map((chat) => (
-          <div
-            key={chat.id}
-            className={styles.box}
-            onClick={() => onSelect(chat.id)}   
-          >
-            <h3 className={styles.title}>{chat.title}</h3>
-            <p className={styles.description}>{chat.description}</p>
-          </div>
-        ))}
+        {chats.map((chat) => {
+          const lastMessage =
+            chat.messages[chat.messages.length - 1]?.content ?? "";
+
+          return (
+            <div
+              key={chat.id}
+              className={styles.box}
+              onClick={() => onSelect(chat.id)}
+            >
+              <h3 className={styles.title}>{chat.title}</h3>
+              <p className={styles.description}>
+                {lastMessage.slice(0, 40)}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

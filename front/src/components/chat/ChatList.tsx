@@ -1,6 +1,6 @@
 import ChatMessage from "./ChatMessage";
 import ChatEmpty from "./ChatEmpty";
-import type { ChatMessageType } from "@/types/chat";
+import type { ChatMessage as ChatMessageType } from "@/types/chat";
 import styles from "./ChatList.module.css";
 
 interface Props {

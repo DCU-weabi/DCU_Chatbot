@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
 import MainLayout from "@/components/layout/MainLayout";
 import ChatContainer from "@/components/chat/ChatContainer";
 import ChatHistory from "@/components/chat/ChatHistory";
 import FaqPanel from "@/components/faq/FaqPanel";
+import FaqCategory from "@/components/faq/FaqCategory";
+import FaqListPage from "@/components/faq/FaqList";
 import { useUserStore } from "@/stores/userStore";
-import type { ChatMessageType } from "@/types/chat";
+import { useChatStore } from "@/stores/chatStore";
 import styles from "./Home.module.css";
 
 function generateDemoReply(text: string): string {
@@ -26,90 +27,74 @@ function generateDemoReply(text: string): string {
 export default function Home() {
   const { role } = useUserStore();
 
-  const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
-  const [messages, setMessages] = useState<ChatMessageType[]>([]);
+  const {
+    chatRooms,
+    activeChatId,
+    selectChat,
+    createNewChat,
+    addMessage,
+    viewMode,
+  } = useChatStore();
 
-  const chatList = [
-    {
-      id: 1,
-      title: "졸업학점 관련 질문",
-      description: "내 전공이 단일전공인데 졸업하려면 몇학점 들어야해?",
-    },
-    {
-      id: 2,
-      title: "기숙사 신청",
-      description: "기숙사 신청 일정이 언제인가요?",
-    },
-  ];
-
-  useEffect(() => {
-    if (!selectedChatId) return;
-
-    setMessages([
-      {
-        id: 1,
-        role: "user",
-        content: "무엇을 도와드릴까요?",
-      },
-      {
-        id: 2,
-        role: "user",
-        content: "졸업 학점이 궁금합니다.",
-      },
-    ]);
-  }, [selectedChatId]);
+  const activeRoom = chatRooms.find(
+    (room) => room.id === activeChatId
+  );
 
   const handleSend = (text: string) => {
     if (!text.trim()) return;
 
-    const userMessage = {
-      id: Date.now(),
-      role: "user" as const,
-      content: text,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    addMessage(text, "user");
 
     setTimeout(() => {
-      const botMessage = {
-        id: Date.now() + 1,
-        role: "chatbot" as const,
-        content: generateDemoReply(text),
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
+      addMessage(generateDemoReply(text), "chatbot");
     }, 800);
   };
 
-  const handleBackToList = () => {
-    setSelectedChatId(null);
-    setMessages([]);
-  };
+  const isAllEmpty =
+    role === "student" &&
+    viewMode === "all" &&
+    chatRooms.length === 0;
 
   return (
-    <MainLayout>
+    <MainLayout
+      onNewChat={createNewChat}
+      totalCount={chatRooms.length}
+    >
       <div className={styles.container}>
-
         {role === "guest" && (
           <ChatContainer
-            messages={messages}
+            messages={activeRoom?.messages ?? []}
             onSend={handleSend}
           />
         )}
 
-        {role === "student" && selectedChatId === null && (
-          <ChatHistory
-            chats={chatList}
-            onSelect={setSelectedChatId}
-          />
-        )}
-
-        {role === "student" && selectedChatId !== null && (
+        {isAllEmpty && (
           <ChatContainer
-            messages={messages}
+            messages={[]}
             onSend={handleSend}
-            onBack={handleBackToList}
           />
+        )}
+
+        {role === "student" && viewMode === "all" && chatRooms.length > 0 && (
+          <ChatHistory
+            chats={chatRooms}
+            onSelect={selectChat}
+          />
+        )}
+
+        {role === "student" && viewMode === "chat" && (
+          <ChatContainer
+            messages={activeRoom?.messages ?? []}
+            onSend={handleSend}
+          />
+        )}
+
+        {role === "student" && viewMode === "faq-category" && (
+          <FaqCategory />
+        )}
+
+        {role === "student" && viewMode === "faq-list" && (
+          <FaqListPage />
         )}
 
         <FaqPanel />
