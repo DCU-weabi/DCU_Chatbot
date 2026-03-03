@@ -1,0 +1,14 @@
+{
+  "title": "聊天",
+  "confirm": "確認",
+  "cancel": "取消",
+  "delete": "刪除",
+  "loading": "載入中",
+  "error": "發生錯誤。",
+  "deleteConfirm": "確定要刪除 [{{title}}] 嗎？",
+  "universityName": "大邱天主教大學",
+  "logoAlt": "大邱天主教大學標誌",
+  "close": "關閉",
+  "profile": "頭像",
+  "guest": "訪客"
+}

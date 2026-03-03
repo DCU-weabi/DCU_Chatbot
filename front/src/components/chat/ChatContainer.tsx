@@ -5,10 +5,11 @@ import ChatEmpty from "./ChatEmpty";
 import ChatInput from "./ChatInput";
 import type { ChatMessage } from "@/types/chat";
 import styles from "./ChatContainer.module.css";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   messages: ChatMessage[];
-  onSend: (msg: string) => void;
+  onSend: (msg: string, files?: File[]) => void;
   onBack?: () => void;
   isLoading?: boolean;
 }
@@ -20,6 +21,7 @@ export default function ChatContainer({
   isLoading = false,
 }: Props) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useTranslation("common");
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -31,7 +33,7 @@ export default function ChatContainer({
 
       <div className={styles.body}>
         {isLoading ? (
-          <div className={styles.loading}>로딩중...</div>
+          <div className={styles.loading}>{t("loading")}</div>
         ) : messages.length === 0 ? (
           <ChatEmpty />
         ) : (

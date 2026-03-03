@@ -6,26 +6,20 @@ import FaqCategory from "@/components/faq/FaqCategory";
 import FaqListPage from "@/components/faq/FaqList";
 import { useUserStore } from "@/stores/userStore";
 import { useChatStore } from "@/stores/chatStore";
+import { useTranslation } from "react-i18next";
 import styles from "./Home.module.css";
 
-function generateDemoReply(text: string): string {
-  if (text.includes("졸업")) {
-    return "졸업을 위해서는 전공 60학점 이상을 이수해야 합니다.";
-  }
-
-  if (text.includes("기숙사")) {
-    return "기숙사 신청은 12월과 6월에 진행됩니다.";
-  }
-
-  if (text.includes("학점")) {
-    return "한 학기 최대 신청 가능 학점은 18학점입니다.";
-  }
-
-  return "문의하신 내용에 대해 확인 중입니다. 조금만 기다려주세요.";
-}
-
 export default function Home() {
-  const { role } = useUserStore();
+  const { isLoggedIn, accessToken } = useUserStore();
+  const { i18n } = useTranslation();
+
+  const languageMap: Record<string, string> = {
+    ko: "Korean",
+    en: "English",
+    ja: "Japanese",
+    "zh-CN": "Simplified Chinese",
+    "zh-TW": "Traditional Chinese",
+  };
 
   const {
     chatRooms,
@@ -40,18 +34,51 @@ export default function Home() {
     (room) => room.id === activeChatId
   );
 
-  const handleSend = (text: string) => {
-    if (!text.trim()) return;
+  const handleSend = async (text: string, files?: File[]) => {
+    if (!text.trim() && (!files || files.length === 0)) return;
 
-    addMessage(text, "user");
+    addMessage(text, "user", files);
 
-    setTimeout(() => {
-      addMessage(generateDemoReply(text), "chatbot");
-    }, 800);
+    const { activeChatId: currentRoomId } = useChatStore.getState();
+
+    try {
+      const formData = new FormData();
+      formData.append("message", text);
+      formData.append("roomId", currentRoomId ?? "");
+      formData.append(
+        "lang",
+        languageMap[i18n.language] ?? "Korean"
+      );
+
+      if (files && files.length > 0) {
+        files.forEach((file) => {
+          formData.append("files", file);
+        });
+      }
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : {},
+        body: formData,
+      });
+
+      if (!res.ok) {
+        throw new Error("AI 응답 실패");
+      }
+
+      const data = await res.json();
+
+      addMessage(data.reply, "chatbot");
+    } catch (err) {
+      console.error("AI 요청 실패", err);
+      addMessage("오류가 발생했습니다.", "chatbot");
+    }
   };
 
   const isAllEmpty =
-    role === "student" &&
+    isLoggedIn &&
     viewMode === "all" &&
     chatRooms.length === 0;
 
@@ -61,7 +88,7 @@ export default function Home() {
       totalCount={chatRooms.length}
     >
       <div className={styles.container}>
-        {role === "guest" && (
+        {!isLoggedIn && (
           <ChatContainer
             messages={activeRoom?.messages ?? []}
             onSend={handleSend}
@@ -75,25 +102,25 @@ export default function Home() {
           />
         )}
 
-        {role === "student" && viewMode === "all" && chatRooms.length > 0 && (
+        {isLoggedIn && viewMode === "all" && chatRooms.length > 0 && (
           <ChatHistory
             chats={chatRooms}
             onSelect={selectChat}
           />
         )}
 
-        {role === "student" && viewMode === "chat" && (
+        {isLoggedIn && viewMode === "chat" && (
           <ChatContainer
             messages={activeRoom?.messages ?? []}
             onSend={handleSend}
           />
         )}
 
-        {role === "student" && viewMode === "faq-category" && (
+        {isLoggedIn && viewMode === "faq-category" && (
           <FaqCategory />
         )}
 
-        {role === "student" && viewMode === "faq-list" && (
+        {isLoggedIn && viewMode === "faq-list" && (
           <FaqListPage />
         )}
 

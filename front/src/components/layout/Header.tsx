@@ -1,19 +1,26 @@
 import styles from "./Header.module.css";
 import { useUserStore } from "@/stores/userStore";
+import { useChatStore } from "@/stores/chatStore";
 import { useNavigate } from "react-router-dom";
 import Button from "@/components/common/Button";
 import { useTranslation } from "react-i18next";
 
 export default function Header() {
-  const { role, setRole } = useUserStore();
+  const { isLoggedIn, logout } = useUserStore();
+  const {
+    resetToGuestMode,
+    hydrateGuestChats,
+  } = useChatStore();
+
   const navigate = useNavigate();
 
-  const isLogin = role === "student";
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation(["common", "auth"]);
   const handleClick = () => {
-    if (isLogin) {
-      setRole("guest");
-      navigate("/home");
+    if (isLoggedIn) {
+      logout();
+      resetToGuestMode();
+      hydrateGuestChats();
+      navigate("/");
     } else {
       navigate("/login");
     }
@@ -22,8 +29,11 @@ export default function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.left}>
-        <img src="/img/dcu_logo.png" alt="대구가톨릭대학교 로고" />
-        <h1 className={styles.title}>대구가톨릭대학교</h1>
+        <img
+          src="/img/dcu_logo.png"
+          alt={t("logoAlt", { ns: "common" })}
+        />
+        <h1 className={styles.title}>{t("universityName", { ns: "common" })}</h1>
       </div>
 
       <div className={styles.actions}>
@@ -31,7 +41,9 @@ export default function Header() {
           onClick={handleClick}
           variant="outline"
         >
-          {isLogin ? t("header.logout") : t("header.login")}
+          {isLoggedIn
+            ? t("logout", { ns: "auth" })
+            : t("login", { ns: "auth" })}
         </Button>
 
         <select

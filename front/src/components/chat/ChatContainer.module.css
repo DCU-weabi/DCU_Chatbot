@@ -4,6 +4,8 @@
   flex-direction: column;
   background: var(--dcu-white);
   border: 1px solid var(--dcu-profile);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .body {

@@ -1,18 +1,23 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./RolePage.module.css";
 import { useUserStore } from "@/stores/userStore";
+import { useChatStore } from "@/stores/chatStore";
 
 export default function RolePage() {
   const navigate = useNavigate();
-  const { setRole } = useUserStore();
+  const { logout } = useUserStore();
+  const { resetToGuestMode, hydrateGuestChats } = useChatStore();
 
   const handleGuest = () => {
-    setRole("guest");
+    logout();
+    resetToGuestMode();
+    hydrateGuestChats();
+
     navigate("/home");
   };
 
+
   const handleStudent = () => {
-    setRole("student");
     navigate("/login");
   };
 

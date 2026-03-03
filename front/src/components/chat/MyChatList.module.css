@@ -3,7 +3,7 @@
   background: var(--dcu-white);
   border-radius: 20px;
   position: relative;
-  padding: 0 8px;          
+  padding: 0 8px;
   box-sizing: border-box;
 }
 
@@ -29,4 +29,20 @@
 
 .panel li:hover {
   background: var(--hover-color);
+}
+
+.panel li .item {
+  background: var(--hover-color);
+  position: relative;
+}
+
+.panel li .item::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--dcu-blue);
+  border-radius: 2px;
 }
