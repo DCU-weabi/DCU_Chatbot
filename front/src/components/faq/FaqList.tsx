@@ -1,9 +1,26 @@
+//import { useEffect, useState } from "react";
 import { useChatStore } from "@/stores/chatStore";
 import { FaLongArrowAltLeft } from "react-icons/fa";
-import styles from "./FaqListPage.module.css";
+import { useTranslation } from "react-i18next";
+import styles from "./FaqList.module.css";
+
+// interface FaqItem {
+//   id: number;
+//   question: string;
+// }
 
 export default function FaqListPage() {
-  const { selectedFaqCategory, showFaqCategory, addMessage } = useChatStore();
+  const {
+    selectedFaqCategory,
+    showFaqCategory,
+    addMessage,
+  } = useChatStore();
+
+  //const { i18n } = useTranslation();
+  const { t } = useTranslation("faq");
+
+  //const [questions, setQuestions] = useState<FaqItem[]>([]);
+  //const [loading, setLoading] = useState(false);
 
   const demoFaq = {
     학사: [
@@ -17,17 +34,95 @@ export default function FaqListPage() {
   };
 
   const questions =
-    selectedFaqCategory 
-      ? demoFaq[selectedFaqCategory as keyof typeof demoFaq] ?? []
+    selectedFaqCategory ?
+      demoFaq[selectedFaqCategory as keyof typeof demoFaq]
+      ?? []
       : [];
+
+  // useEffect(() => {
+  //   async function fetchFaqList() {
+  //     if (!selectedFaqCategory) return;
+
+  //     try {
+  //       setLoading(true);
+
+  //       const res = await fetch(
+  //         `/api/faq?category=${encodeURIComponent(
+  //           selectedFaqCategory
+  //         )}&lang=${i18n.language}`
+  //       );
+
+  //       if (!res.ok) {
+  //         throw new Error("FAQ load failed");
+  //       }
+
+  //       const data = await res.json();
+  //       setQuestions(data);
+
+  //     } catch (error) {
+  //       console.error("FAQ load failed", error);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+
+  //   fetchFaqList();
+  // }, [selectedFaqCategory, i18n.language]);
+
+  // const handleClick = async (q: string) => {
+  //   addMessage(q, "user");
+
+  //   try {
+  //     const res = await fetch("/api/faq/answer", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({
+  //         question: q,
+  //         lang: i18n.language,
+  //       }),
+  //     });
+
+  //     if (!res.ok) {
+  //       throw new Error("FAQ answer failed");
+  //     }
+
+  //     const data = await res.json();
+
+  //     addMessage(data.answer, "chatbot");
+
+  //   } catch (error) {
+  //     addMessage("Error occurred.", "chatbot");
+  //   }
+  // };
 
   return (
     <section className={styles.container}>
       <button onClick={showFaqCategory} className={styles.backBtn}>
-        <FaLongArrowAltLeft /> 카테고리
+        <FaLongArrowAltLeft />
+        {t("category")}
       </button>
 
       <h2 className={styles.heading}>{selectedFaqCategory}</h2>
+
+      {/* {loading ? (
+        <div>{t("loading")}</div>
+      ) : (
+        <div className={styles.list}>
+          {questions.map((item) => (
+            <div
+              key={item.id}
+              className={styles.item}
+              onClick={() =>
+                handleClick(item.question)
+              }
+            >
+              {item.question}
+            </div>
+          ))}
+        </div>
+      )} */}
 
       <div className={styles.list}>
         {questions.map((q) => (

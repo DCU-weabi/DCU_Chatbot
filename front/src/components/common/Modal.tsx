@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./Modal.module.css";
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
 }
 
 export default function Modal({ open, onClose, children }: Props) {
+  const { t } = useTranslation("common");
+
   if (!open) return null;
 
   useEffect(() => {
@@ -25,7 +28,7 @@ export default function Modal({ open, onClose, children }: Props) {
         <button
           className={styles.close}
           onClick={onClose}
-          aria-label="Close modal"
+          aria-label={t("close")}
         >
           ✕
         </button>

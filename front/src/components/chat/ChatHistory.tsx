@@ -1,15 +1,22 @@
 import styles from "./ChatHistory.module.css";
 import type { ChatRoom } from "@/types/chat";
+import { useChatStore } from "@/stores/chatStore";
+import { FaTrash } from "react-icons/fa";
+import Card from "@/components/common/Card";
+import { useTranslation } from "react-i18next";
 
 interface Props {
   chats?: ChatRoom[];
-  onSelect: (id: number) => void;
+  onSelect: (id: string) => void;
 }
 
 export default function ChatHistory({ chats = [], onSelect }: Props) {
+  const { deleteChat } = useChatStore();
+  const { t } = useTranslation("common");
+
   return (
     <section className={styles.container}>
-      <h1 className={styles.heading}>Chat</h1>
+      <h1 className={styles.heading}>{t("title")}</h1>
 
       <div className={styles.list}>
         {chats.map((chat) => {
@@ -17,16 +24,35 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
             chat.messages[chat.messages.length - 1]?.content ?? "";
 
           return (
-            <div
+            <Card
               key={chat.id}
-              className={styles.box}
               onClick={() => onSelect(chat.id)}
             >
-              <h3 className={styles.title}>{chat.title}</h3>
+              <div className={styles.headerRow}>
+                <h3 className={styles.title}>{chat.title}</h3>
+
+                <button
+                  className={styles.deleteBtn}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+
+                    const confirmed = window.confirm(
+                      t("deleteConfirm", { title: chat.title })
+                    );
+
+                    if (!confirmed) return;
+
+                    await deleteChat(chat.id);
+                  }}
+                >
+                  <FaTrash />
+                </button>
+              </div>
+
               <p className={styles.description}>
                 {lastMessage.slice(0, 40)}
               </p>
-            </div>
+            </Card>
           );
         })}
       </div>

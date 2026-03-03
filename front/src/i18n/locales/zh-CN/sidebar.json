@@ -1,0 +1,16 @@
+{
+  "search": "搜索聊天",
+  "newChat": "新建聊天",
+  "chat": "聊天",
+  "all": "全部",
+  "faq": "常见问题",
+  "myChat": "我的聊天",
+  "searchResult": "搜索结果",
+  "noResult": "未找到搜索结果。",
+  "empty": "暂无聊天记录。",
+  "file": "上传文件",
+  "emotion": "添加表情",
+  "picture": "上传图片",
+  "send": "发送",
+  "placeholder": "请随时提问。"
+}

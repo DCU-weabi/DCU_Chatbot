@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import styles from "./ChatInput.module.css";
 
 interface Props {
@@ -17,6 +18,7 @@ export default function ChatInput({ onSend }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+const { t } = useTranslation("sidebar");
 
   const handleSend = () => {
     if (!text.trim() && files.length === 0) return;
@@ -117,7 +119,7 @@ export default function ChatInput({ onSend }: Props) {
           ref={textareaRef}
           className={styles.textarea}
           value={text}
-          placeholder="무엇이든 물어보세요."
+          placeholder={t("placeholder")}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -130,13 +132,13 @@ export default function ChatInput({ onSend }: Props) {
 
         <div className={styles.icons}>
           <button onClick={() => fileInputRef.current?.click()}>
-            <img src="/icon/file_icon.svg" />
+            <img src="/icon/file_icon.svg" alt={t("file")}/>
           </button>
           <button onClick={() => setShowEmoji((prev) => !prev)}>
-            <img src="/icon/emotion_icon.svg" />
+            <img src="/icon/emotion_icon.svg" alt={t("emotion")}/>
           </button>
           <button onClick={() => imageInputRef.current?.click()}>
-            <img src="/icon/picture_icon.svg" />
+            <img src="/icon/picture_icon.svg" alt={t("picture")}/>
           </button>
         </div>
 
@@ -145,7 +147,7 @@ export default function ChatInput({ onSend }: Props) {
           disabled={!text.trim() && files.length === 0}
           className={styles.sendBtn}
         >
-          <img src="/icon/send_icon.svg" />
+          <img src="/icon/send_icon.svg" alt={t("send")}/>
         </button>
 
         <input

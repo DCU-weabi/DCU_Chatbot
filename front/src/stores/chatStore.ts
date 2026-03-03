@@ -1,13 +1,18 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import type { ChatRoom } from "@/types/chat";
+import { useUserStore } from "./userStore";
 
 interface ChatState {
   chatRooms: ChatRoom[];
-  activeChatId: number | null;
+  activeChatId: string | null;
 
   viewMode: "all" | "faq-category" | "faq-list" | "chat";
-
   selectedFaqCategory: string | null;
+
+  resetToGuestMode: () => void;
+  hydrateGuestChats: () => void;
+  clearGuestLocal: () => void;
 
   showAll: () => void;
   showFaqCategory: () => void;
@@ -15,8 +20,16 @@ interface ChatState {
   startFaqChat: (question: string) => Promise<void>;
 
   createNewChat: () => void;
-  selectChat: (id: number) => void;
-  addMessage: (content: string, role: "user" | "chatbot") => void;
+  selectChat: (id: string) => void;
+  addMessage: (
+    content: string,
+    role: "user" | "chatbot",
+    files?: File[]
+  ) => void;
+
+  migrateGuestChats: () => Promise<void>;
+  fetchStudentChats: () => Promise<void>;
+  deleteChat: (id: string) => Promise<void>;
 }
 
 function generateTitle(text: string) {
@@ -27,164 +40,315 @@ function generateTitle(text: string) {
   if (cleaned.includes("학점")) return "학점 관련 문의";
   if (cleaned.includes("수강신청")) return "수강신청 문의";
 
-  const words = cleaned.split(" ");
-  const short = words.slice(0, 3).join(" ");
-
+  const short = cleaned.split(" ").slice(0, 3).join(" ");
   return short.length > 15 ? short.slice(0, 15) + "..." : short;
 }
 
-export const useChatStore = create<ChatState>((set, get) => ({
-  chatRooms: [],
-  activeChatId: null,
+export const useChatStore = create<ChatState>()(
+  persist(
+    (set, get) => ({
+      chatRooms: [],
+      activeChatId: null,
+      viewMode: "all",
+      selectedFaqCategory: null,
 
-  viewMode: "all",
-  selectedFaqCategory: null,
-  startFaqChat: async (question) => {
-    const newId = Date.now();
+      resetToGuestMode: () =>
+        set({
+          chatRooms: [],
+          activeChatId: null,
+          viewMode: "all",
+          selectedFaqCategory: null,
+        }),
 
-    const newRoom: ChatRoom = {
-      id: newId,
-      title: generateTitle(question),
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      messages: [
-        {
-          id: Date.now(),
-          role: "user",
-          content: question,
-        },
-      ],
-    };
+      hydrateGuestChats: () => {
+        const stored = localStorage.getItem("guest-chat-storage");
+        if (!stored) return;
 
-    set((state) => ({
-      chatRooms: [newRoom, ...state.chatRooms],
-      activeChatId: newId,
-      viewMode: "chat",
-    }));
+        try {
+          const parsed = JSON.parse(stored);
+          const rooms =
+            parsed?.state?.chatRooms ?? parsed?.chatRooms ?? [];
 
-    try {
-      const response = await new Promise<string>((resolve) =>
-        setTimeout(
-          () => resolve("해당 질문에 대한 답변입니다."),
-          800
-        )
-      );
+          set({
+            chatRooms: rooms,
+          });
+        } catch (e) {
+          console.error("guest hydrate 실패", e);
+        }
+      },
 
-      set((state) => ({
-        chatRooms: state.chatRooms.map((room) =>
-          room.id === newId
+      clearGuestLocal: () => {
+        localStorage.removeItem("guest-chat-storage");
+      },
+
+      showAll: () =>
+        set({
+          viewMode: "all",
+          activeChatId: null,
+          selectedFaqCategory: null,
+        }),
+
+      showFaqCategory: () =>
+        set({
+          viewMode: "faq-category",
+          activeChatId: null,
+          selectedFaqCategory: null,
+        }),
+
+      showFaqList: (category) =>
+        set({
+          viewMode: "faq-list",
+          selectedFaqCategory: category,
+        }),
+
+      createNewChat: () =>
+        set({
+          activeChatId: null,
+          viewMode: "chat",
+        }),
+
+      selectChat: (id) =>
+        set({
+          activeChatId: id,
+          viewMode: "chat",
+        }),
+
+      addMessage: (content, role, files) => {
+        const { activeChatId, chatRooms } = get();
+
+        if (activeChatId === null) {
+          const newId = crypto.randomUUID();
+
+          const newRoom: ChatRoom = {
+            id: newId,
+            title: generateTitle(content),
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            messages: [
+              {
+                id: crypto.randomUUID(),
+                role,
+                content,
+                files: files?.map(file => ({
+                  name: file.name,
+                  type: file.type,
+                  url: file.type.startsWith("image/")
+                    ? URL.createObjectURL(file)
+                    : undefined,
+                })),
+              },
+            ],
+          };
+
+          set({
+            chatRooms: [newRoom, ...chatRooms],
+            activeChatId: newId,
+            viewMode: "chat",
+          });
+
+          return;
+        }
+
+        const updatedRooms = chatRooms.map((room) =>
+          room.id === activeChatId
             ? {
               ...room,
+              updatedAt: Date.now(),
               messages: [
                 ...room.messages,
                 {
-                  id: Date.now() + 1,
-                  role: "chatbot",
-                  content: response,
+                  id: crypto.randomUUID(),
+                  role,
+                  content,
+                  files: files?.map((file) => ({
+                    name: file.name,
+                    type: file.type,
+                    url: file.type.startsWith("image/")
+                      ? URL.createObjectURL(file)
+                      : undefined,
+                  })),
                 },
               ],
             }
             : room
-        ),
-      }));
-    } catch (err) {
-      console.error("FAQ 답변 불러오기 실패", err);
-    }
-  },
+        );
 
-  showAll: () => {
-    set({
-      viewMode: "all",
-      activeChatId: null,
-      selectedFaqCategory: null,
-    });
-  },
+        const activeRoom = updatedRooms.find(
+          (room) => room.id === activeChatId
+        );
 
-  showFaqCategory: () =>
-    set({
-      viewMode: "faq-category",
-      activeChatId: null,
-      selectedFaqCategory: null,
-    }),
+        const otherRooms = updatedRooms.filter(
+          (room) => room.id !== activeChatId
+        );
 
-  showFaqList: (category) =>
-    set({
-      viewMode: "faq-list",
-      selectedFaqCategory: category,
-    }),
+        set({
+          chatRooms: activeRoom
+            ? [activeRoom, ...otherRooms]
+            : updatedRooms,
+        });
+      },
 
-  createNewChat: () => {
-    set({
-      activeChatId: null,
-      viewMode: "chat",
-    });
-  },
+      startFaqChat: async (question) => {
+        const newId = crypto.randomUUID();
 
-  selectChat: (id) => {
-    set({
-      activeChatId: id,
-      viewMode: "chat",
-    });
-  },
-
-  addMessage: (content, role) => {
-    const { activeChatId, chatRooms } = get();
-
-    if (activeChatId === null) {
-      const newId = Date.now();
-
-      const newRoom: ChatRoom = {
-        id: newId,
-        title: generateTitle(content),
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        messages: [
-          {
-            id: Date.now(),
-            role,
-            content,
-          },
-        ],
-      };
-
-      set({
-        chatRooms: [newRoom, ...chatRooms],
-        activeChatId: newId,
-        viewMode: "chat",
-      });
-
-      return;
-    }
-
-    const updatedRooms = chatRooms.map((room) =>
-      room.id === activeChatId
-        ? {
-          ...room,
+        const newRoom: ChatRoom = {
+          id: newId,
+          title: generateTitle(question),
+          createdAt: Date.now(),
           updatedAt: Date.now(),
           messages: [
-            ...room.messages,
             {
-              id: Date.now(),
-              role,
-              content,
+              id: crypto.randomUUID(),
+              role: "user",
+              content: question,
             },
           ],
+        };
+
+        set((state) => ({
+          chatRooms: [newRoom, ...state.chatRooms],
+          activeChatId: newId,
+          viewMode: "chat",
+        }));
+
+        // 나중에 LLM 호출로 교체
+        const response = "해당 질문에 대한 답변입니다.";
+
+        set((state) => ({
+          chatRooms: state.chatRooms.map((room) =>
+            room.id === newId
+              ? {
+                ...room,
+                messages: [
+                  ...room.messages,
+                  {
+                    id: crypto.randomUUID(),
+                    role: "chatbot",
+                    content: response,
+                  },
+                ],
+              }
+              : room
+          ),
+        }));
+      },
+
+      migrateGuestChats: async () => {
+        const { chatRooms } = get();
+        if (chatRooms.length === 0) return;
+
+        const { accessToken } = useUserStore.getState();
+
+        try {
+          const res = await fetch("/api/chat/migrate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ chatRooms }),
+          });
+
+          if (!res.ok) {
+            throw new Error("마이그레이션 실패");
+          }
+
+          set({ chatRooms: [] });
+        } catch (err) {
+          console.error("Guest → DB 마이그레이션 실패:", err);
         }
-        : room
-    );
+      },
 
-    const activeRoom = updatedRooms.find(
-      (room) => room.id === activeChatId
-    );
+      fetchStudentChats: async () => {
+        try {
+          const { accessToken } = useUserStore.getState();
 
-    const otherRooms = updatedRooms.filter(
-      (room) => room.id !== activeChatId
-    );
+          const res = await fetch(`/api/chat`, {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          });
 
-    set({
-      chatRooms: activeRoom
-        ? [activeRoom, ...otherRooms]
-        : updatedRooms,
-    });
-  },
-}));
+          if (!res.ok) {
+            throw new Error("채팅 조회 실패");
+          }
+
+          const data = await res.json();
+
+          const normalized: ChatRoom[] = data.map((room: any) => ({
+            ...room,
+            createdAt:
+              typeof room.createdAt === "string"
+                ? new Date(room.createdAt).getTime()
+                : room.createdAt,
+            updatedAt:
+              typeof room.updatedAt === "string"
+                ? new Date(room.updatedAt).getTime()
+                : room.updatedAt,
+          }));
+
+          if (normalized.length > 0) {
+            const latest = [...normalized].sort(
+              (a, b) => b.updatedAt - a.updatedAt
+            )[0];
+
+            set({
+              chatRooms: normalized,
+              activeChatId: latest.id,
+              viewMode: "chat",
+            });
+          } else {
+            set({
+              chatRooms: [],
+              activeChatId: null,
+              viewMode: "all",
+            });
+          }
+        } catch (err) {
+          console.error("DB 채팅 불러오기 실패", err);
+        }
+      },
+
+      deleteChat: async (id: string) => {
+        const { chatRooms, activeChatId } = get();
+        const { isLoggedIn, accessToken } = useUserStore.getState();
+
+        if (isLoggedIn) {
+          try {
+            const res = await fetch(`/api/chat/${id}`, {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+              },
+            });
+
+            if (!res.ok) {
+              throw new Error("DB 삭제 실패");
+            }
+          } catch (err) {
+            console.error("채팅 삭제 실패:", err);
+            return;
+          }
+        }
+
+        const filtered = chatRooms.filter((room) => room.id !== id);
+
+        set({
+          chatRooms: filtered,
+          activeChatId:
+            activeChatId === id ? null : activeChatId,
+          viewMode:
+            activeChatId === id ? "all" : get().viewMode,
+        });
+      },
+    }),
+
+    {
+      name: "guest-chat-storage",
+
+      partialize: (state) => ({
+        chatRooms: state.chatRooms,
+      }),
+    }
+  )
+);

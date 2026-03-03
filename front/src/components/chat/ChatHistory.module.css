@@ -3,6 +3,8 @@
   border: 1px solid var(--dcu-profile);
   border-radius: 8px;
   padding: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .heading {
@@ -11,31 +13,46 @@
 }
 
 .list {
+  flex: 1;
   display: flex;
-  flex-direction: column;
-  gap: 24px;
+  flex-direction: column; 
+  gap: 12px;
+
+  overflow-y: auto;
+
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
 }
 
-.list {
+.list::-webkit-scrollbar {
+  display: none; 
+}
+
+.headerRow {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.box {
-  background: var(--chat-blue);
-  border-radius: 30px;
-  padding: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.box h3 {
+.title {
   margin: 0 0 8px;
   font-size: 16px;
 }
 
-.box p {
+.description {
   margin: 0;
   color: #333;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #888;
+  font-size: 18px;
+  transition: 0.2s;
+}
+
+.deleteBtn:hover {
+  color: #d11a2a;
 }

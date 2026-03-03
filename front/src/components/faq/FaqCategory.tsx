@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import styles from "./FaqCategory.module.css";
 import { useChatStore } from "@/stores/chatStore";
+import { useTranslation } from "react-i18next";
 
 interface FaqCategoryItem {
   id: number;
@@ -9,7 +10,8 @@ interface FaqCategoryItem {
 
 export default function FaqCategory() {
   const { showFaqList } = useChatStore();
-
+  //const { i18n } = useTranslation();
+  const { t } = useTranslation("faq");
   const [categories, setCategories] = useState<FaqCategoryItem[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -29,8 +31,15 @@ export default function FaqCategory() {
 
         setCategories(demo);
 
-        // const response = await fetch("/api/faq/categories");
-        // const data = await response.json();
+        // const res = await fetch(
+        //   `/api/faq/categories?lang=${i18n.language}`
+        // );
+
+        // if (!res.ok) {
+        //   throw new Error("Category load failed");
+        // }
+
+        // const data = await res.json();
         // setCategories(data);
       } catch (error) {
         console.error("FAQ 카테고리 불러오기 실패", error);
@@ -40,14 +49,14 @@ export default function FaqCategory() {
     }
 
     fetchCategories();
-  }, []);
+  }, []); //api연결시 [i18n.language]
 
   return (
     <section className={styles.container}>
-      <h1 className={styles.heading}>FAQ</h1>
+      <h1 className={styles.heading}>{t("title")}</h1>
 
       {loading ? (
-        <div>로딩중...</div>
+        <div>{t("loading")}</div>
       ) : (
         <div className={styles.grid}>
           {categories.map((cat) => (
