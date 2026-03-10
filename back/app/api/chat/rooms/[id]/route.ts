@@ -47,7 +47,11 @@ export async function DELETE(
       db.chatRoom.delete({ where: { id: roomId } }),
     ]);
 
-    return ok({ ok: true, deletedRoomId: roomId });
+    return ok({
+      ok: true,
+      message: "채팅방이 삭제되었습니다.",
+      deletedRoomId: roomId,
+    });
   } catch (e) {
     console.error("CHAT_ROOM_DELETE_ERROR", e);
     return serverError();
