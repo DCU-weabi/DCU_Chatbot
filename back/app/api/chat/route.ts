@@ -68,6 +68,130 @@ function makeRoomTitle(firstMessage: string) {
   return s.length > 30 ? `${s.slice(0, 30)}…` : s || "새 대화";
 }
 
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const roomId = searchParams.get("roomId");
+    const sessionId = searchParams.get("sessionId");
+
+    const authed = await getUserFromRequest(req);
+    const isMember = authed?.role === "STUDENT";
+
+    let session = null;
+
+    if (isMember) {
+      session = await db.chatSession.findFirst({
+        where: { userId: authed!.id },
+        orderBy: { updatedAt: "desc" },
+      });
+
+      if (!session) {
+        return ok({
+          ok: true,
+          mode: "STUDENT",
+          rooms: [],
+        });
+      }
+    } else {
+      if (!sessionId) {
+        return bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED");
+      }
+
+      session = await db.chatSession.findUnique({
+        where: { guestSessionId: sessionId },
+      });
+
+      if (!session) {
+        return ok({
+          ok: true,
+          mode: "GUEST",
+          rooms: [],
+        });
+      }
+    }
+
+    if (roomId) {
+      const room = await db.chatRoom.findFirst({
+        where: {
+          id: roomId,
+          sessionId: session.id,
+          ...(isMember ? { userId: authed!.id } : { userId: null }),
+        },
+        select: {
+          id: true,
+          sessionId: true,
+          userId: true,
+          title: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      if (!room) {
+        return bad(
+          "채팅방을 찾을 수 없거나 접근 권한이 없습니다.",
+          404,
+          "ROOM_NOT_FOUND"
+        );
+      }
+
+      const messages = await db.chatMessage.findMany({
+        where: { chatRoomId: room.id },
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          sender: true,
+          content: true,
+          createdAt: true,
+        },
+      });
+
+      return ok({
+        ok: true,
+        mode: isMember ? "STUDENT" : "GUEST",
+        room: {
+          ...room,
+          createdAt: room.createdAt.toISOString(),
+          updatedAt: room.updatedAt.toISOString(),
+        },
+        messages: messages.map((m) => ({
+          ...m,
+          createdAt: m.createdAt.toISOString(),
+        })),
+      });
+    }
+
+    const rooms = await db.chatRoom.findMany({
+      where: {
+        sessionId: session.id,
+        ...(isMember ? { userId: authed!.id } : { userId: null }),
+      },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        sessionId: true,
+        userId: true,
+        title: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return ok({
+      ok: true,
+      mode: isMember ? "STUDENT" : "GUEST",
+      rooms: rooms.map((room) => ({
+        ...room,
+        createdAt: room.createdAt.toISOString(),
+        updatedAt: room.updatedAt.toISOString(),
+      })),
+    });
+  } catch (e) {
+    console.error("CHAT_GET_API_ERROR", e);
+    return serverError();
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const jsonBody = await req.json().catch(() => null);
@@ -88,7 +212,6 @@ export async function POST(req: Request) {
       return bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED");
     }
 
-    // 세션 찾기/생성
     const session = isMember
       ? await db.chatSession
           .findFirst({
@@ -116,7 +239,6 @@ export async function POST(req: Request) {
 
     const sessionKey = session.sessionKey ?? session.id;
 
-    // 기존 방 검증
     let room = null;
 
     if (chatRoomId) {
@@ -145,7 +267,6 @@ export async function POST(req: Request) {
       });
     }
 
-    // 사용자 메시지 저장
     await db.chatMessage.create({
       data: {
         chatRoomId: room.id,
@@ -161,12 +282,12 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error("CHAT_AI_CALL_ERROR", e);
 
-      // AI 실패 시 안내 메시지 저장
       const fallback = await db.chatMessage.create({
         data: {
           chatRoomId: room.id,
           sender: "AI",
-          content: "죄송합니다. 답변 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+          content:
+            "죄송합니다. 답변 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
         },
       });
 
