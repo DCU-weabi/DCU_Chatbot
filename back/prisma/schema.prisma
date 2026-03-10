@@ -1,0 +1,146 @@
+// ==============================
+// Generator / Datasource
+// ==============================
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==============================
+// Enums
+// ==============================
+enum Role {
+  GUEST
+  STUDENT
+  ADMIN
+}
+
+enum Sender {
+  USER
+  AI
+}
+
+// ==============================
+// Auth / User
+// ==============================
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  studentId    String?
+  role         Role     @default(GUEST)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+  chatRooms     ChatRoom[]
+  sessions      ChatSession[]
+
+  @@index([createdAt])
+}
+
+model EmailVerification {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  codeHash   String   @map("code_hash")
+  isVerified Boolean  @default(false)
+  attempts   Int      @default(0)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now())
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([createdAt])
+}
+
+// ==============================
+// Chat
+// ==============================
+model ChatSession {
+  id             String   @id @default(cuid())
+  userId         String?
+  guestSessionId String?  @unique
+  title          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  sessionKey String?
+
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  chatRooms ChatRoom[]
+
+  @@index([userId])
+}
+
+model ChatRoom {
+  id        String   @id @default(cuid())
+  sessionId String
+  userId    String?
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session  ChatSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user     User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@index([sessionId, updatedAt])
+  @@index([userId, updatedAt])
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  chatRoomId String
+  sender     Sender
+  content    String
+  createdAt  DateTime @default(now())
+
+  chatRoom ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
+
+  @@index([chatRoomId, createdAt])
+}
+
+// ==============================
+// FAQ
+// ==============================
+model FaqCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  faqs Faq[]
+
+  @@index([order])
+}
+
+model Faq {
+  id         String   @id @default(cuid())
+  categoryId String
+  question   String
+  answer     String
+  isActive   Boolean  @default(true)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, order])
+  @@index([isActive])
+}
