@@ -30,3 +30,12 @@
     transform: translateY(0);
   }
 }
+
+@media (max-width: 768px) {
+
+  .message {
+    max-width: 80%;
+    font-size: 14px;
+  }
+
+}

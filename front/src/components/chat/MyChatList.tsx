@@ -2,7 +2,11 @@ import styles from "./MyChatList.module.css";
 import { useChatStore } from "@/stores/chatStore";
 import { useTranslation } from "react-i18next";
 
-export default function MyChatList() {
+interface Props {
+  onClick?: () => void;
+}
+
+export default function MyChatList({ onClick }: Props) {
   const { chatRooms, selectChat } = useChatStore();
   const { t } = useTranslation("sidebar");
 
@@ -20,7 +24,10 @@ export default function MyChatList() {
           <li
             key={room.id}
             className={styles.item}
-            onClick={() => selectChat(room.id)}
+            onClick={() => {
+              selectChat(room.id);
+              onClick?.();
+            }}
           >
             {room.title}
           </li>

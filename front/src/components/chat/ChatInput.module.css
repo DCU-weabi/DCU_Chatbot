@@ -177,3 +177,12 @@ textarea::-webkit-resizer {
   color: red;
   opacity: 1;
 }
+
+@media (max-width: 768px) {
+
+  .box {
+    padding: 8px;
+    padding-bottom:10px;
+  }
+
+}

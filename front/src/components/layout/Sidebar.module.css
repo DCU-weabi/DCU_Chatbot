@@ -75,9 +75,18 @@
 
 .sidebar_footer {
   margin-top: auto;
+  background-color: var(--dcu-white);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   border-top: 1px solid var(--dcu-profile);
   padding-top: 12px;
-  background-color: var(--dcu-white);
+}
+
+.userProfile{
+  padding-top: 12px;
+  width: 100%;
+  
 }
 
 .searchModal {
@@ -106,4 +115,38 @@
 .searchItem p {
   font-size: 13px;
   color: #666;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.3);
+  z-index:900;
+}
+
+.mobileLogout{
+  display:none;
+}
+
+@media (max-width: 768px) {
+  .sidebar{
+    position:fixed;
+    left:-260px;
+    top:0;
+    height:100vh;
+    background:white;
+    z-index:1000;
+    transition:left 0.25s ease;
+  }
+
+  .open{
+    left:0;
+  }
+
+  .mobileLogout{
+    display:block;
+    margin-top: auto;
+    padding: 12px;
+  }
+
 }

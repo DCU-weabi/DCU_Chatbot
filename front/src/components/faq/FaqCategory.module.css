@@ -53,3 +53,34 @@
     font-size: 22px;
   }
 }
+
+@media (max-width:768px){
+
+  .container{
+    padding:16px;
+    border:none;
+    border-radius:0;
+  }
+
+  .heading{
+    font-size:22px;
+    margin-bottom:14px;
+  }
+
+  .grid{
+    grid-template-columns: repeat(2,1fr);
+    gap:12px;
+  }
+
+  .card{
+    height:72px;
+    font-size:16px;
+    border-radius:16px;
+  }
+
+  .card:hover{
+    transform:none;
+    box-shadow:none;
+  }
+
+}
