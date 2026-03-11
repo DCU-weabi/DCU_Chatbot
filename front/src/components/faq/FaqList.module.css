@@ -67,3 +67,38 @@
   transform: translateY(0);
   box-shadow: none;
 }
+
+@media (max-width:768px){
+
+  .container{
+    padding:16px;
+    border:none;
+    border-radius:0;
+  }
+
+  .heading{
+    font-size:22px;
+    margin-bottom:12px;
+  }
+
+  .backBtn{
+    font-size:15px;
+    padding:6px 0;
+  }
+
+  .list{
+    gap:10px;
+  }
+
+  .item{
+    padding:14px 16px;
+    font-size:14px;
+    border-radius:12px;
+  }
+
+  .item:hover{
+    transform:none;
+    box-shadow:none;
+  }
+
+}

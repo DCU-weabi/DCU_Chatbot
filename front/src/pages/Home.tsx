@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import styles from "./Home.module.css";
 
 export default function Home() {
-  const { isLoggedIn, accessToken } = useUserStore();
+  const { accessToken } = useUserStore();
   const { i18n } = useTranslation();
 
   const languageMap: Record<string, string> = {
@@ -77,50 +77,38 @@ export default function Home() {
     }
   };
 
-  const isAllEmpty =
-    isLoggedIn &&
-    viewMode === "all" &&
-    chatRooms.length === 0;
-
   return (
     <MainLayout
       onNewChat={createNewChat}
       totalCount={chatRooms.length}
     >
       <div className={styles.container}>
-        {!isLoggedIn && (
+        {viewMode === "all" && (
+          chatRooms.length > 0 ? (
+            <ChatHistory
+              chats={chatRooms}
+              onSelect={selectChat}
+            />
+          ) : (
+            <ChatContainer
+              messages={[]}
+              onSend={handleSend}
+            />
+          )
+        )}
+
+        {viewMode === "chat" && (
           <ChatContainer
             messages={activeRoom?.messages ?? []}
             onSend={handleSend}
           />
         )}
 
-        {isAllEmpty && (
-          <ChatContainer
-            messages={[]}
-            onSend={handleSend}
-          />
-        )}
-
-        {isLoggedIn && viewMode === "all" && chatRooms.length > 0 && (
-          <ChatHistory
-            chats={chatRooms}
-            onSelect={selectChat}
-          />
-        )}
-
-        {isLoggedIn && viewMode === "chat" && (
-          <ChatContainer
-            messages={activeRoom?.messages ?? []}
-            onSend={handleSend}
-          />
-        )}
-
-        {isLoggedIn && viewMode === "faq-category" && (
+        {viewMode === "faq-category" && (
           <FaqCategory />
         )}
 
-        {isLoggedIn && viewMode === "faq-list" && (
+        {viewMode === "faq-list" && (
           <FaqListPage />
         )}
 

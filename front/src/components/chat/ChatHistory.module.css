@@ -1,10 +1,12 @@
 .container {
   flex: 1;
+  min-height: 0; 
   border: 1px solid var(--dcu-profile);
   border-radius: 8px;
   padding: 12px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .heading {
@@ -14,6 +16,7 @@
 
 .list {
   flex: 1;
+  min-height: 0; 
   display: flex;
   flex-direction: column; 
   gap: 12px;
@@ -55,4 +58,35 @@
 
 .deleteBtn:hover {
   color: #d11a2a;
+}
+
+@media (max-width:768px){
+  .container{
+    border:none;
+    border-radius:0;
+    height: 100%;
+  }
+
+  .heading{
+    font-size:22px;
+    margin-bottom:16px;
+  }
+
+  .list{
+    gap:8px;
+  }
+
+  .title{
+    font-size:15px;
+  }
+
+  .description{
+    font-size:13px;
+  }
+
+  .deleteBtn{
+    font-size:20px;
+    padding:6px;
+  }
+
 }

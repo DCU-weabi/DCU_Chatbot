@@ -48,3 +48,11 @@
 .backBtn:active {
   transform: scale(0.95);
 }
+
+@media (max-width:768px){
+
+  .headerTitle{
+    font-size:16px;
+  }
+
+}

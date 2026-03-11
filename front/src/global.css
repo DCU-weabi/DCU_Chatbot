@@ -11,6 +11,8 @@
 
   --button-hover: rgba(255, 255, 255, 0.1);
   
+  --mobile: 768px;
+  --tablet: 1024px;
 }
 
 *,

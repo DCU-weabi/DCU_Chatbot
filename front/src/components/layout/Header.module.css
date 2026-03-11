@@ -38,3 +38,41 @@
   border: none;
   color: var(--dcu-blue);
 }
+
+.menuButton{
+  display:none;
+  font-size:22px;
+  background:none;
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+
+.desktopOnly{
+  display:block;
+}
+
+@media (max-width:768px){
+
+  .title{
+    display:none;
+  }
+
+  .logo{
+    height:30px;
+  }
+
+  .header{
+    padding:0 12px;
+    height: 56px;
+  }
+
+  .menuButton{
+    display:block;
+  }
+
+  .desktopOnly{
+    display:none;
+  }
+
+}

@@ -8,9 +8,19 @@
   flex: 1;
   display: flex;
   overflow: hidden;
+  min-height: 0;
 }
 
 .content {
   flex: 1;
   display: flex;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+
+  .body{
+    flex-direction:column;
+  }
+
 }

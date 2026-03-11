@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 import styles from "./MainLayout.module.css";
@@ -13,11 +14,15 @@ export default function MainLayout({
   onNewChat,
   totalCount,
 }: Props) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
     <div className={styles.layout}>
-      <Header />
+       <Header onMenuClick={() => setSidebarOpen(true)} />
       <div className={styles.body}>
         <Sidebar
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
           onNewChat={onNewChat}
           totalCount={totalCount}
         />

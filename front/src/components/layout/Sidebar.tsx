@@ -7,14 +7,24 @@ import UserProfile from "../auth/UserProfile";
 import { useChatStore } from "@/stores/chatStore";
 import Modal from "../common/Modal";
 import { useTranslation } from "react-i18next";
+import { useUserStore } from "@/stores/userStore";
+import { useNavigate } from "react-router-dom";
 
 interface Props {
+  isOpen: boolean;
+  onClose: () => void;
   onNewChat?: () => void;
   totalCount?: number;
 }
 
-export default function Sidebar({ onNewChat, totalCount }: Props) {
-  const { t } = useTranslation("sidebar");
+export default function Sidebar({
+  isOpen,
+  onClose,
+  onNewChat,
+  totalCount }: Props
+) {
+  const { t } = useTranslation(["sidebar", "auth"]);
+  const { isLoggedIn, logout } = useUserStore();
   const {
     showAll,
     showFaqCategory,
@@ -22,6 +32,24 @@ export default function Sidebar({ onNewChat, totalCount }: Props) {
     chatRooms,
     selectChat,
   } = useChatStore();
+  const {
+    resetToGuestMode,
+    hydrateGuestChats,
+  } = useChatStore();
+
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (isLoggedIn) {
+      logout();
+      resetToGuestMode();
+      hydrateGuestChats();
+      navigate("/");
+    } else {
+      navigate("/login");
+    }
+    onClose();
+  };
 
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -45,9 +73,12 @@ export default function Sidebar({ onNewChat, totalCount }: Props) {
 
   return (
     <>
-      <aside className={styles.sidebar}>
+      <aside
+        className={`${styles.sidebar} ${isOpen ? styles.open : ""
+          }`}
+      >
         <Input
-          placeholder={t("search")}
+          placeholder={t("search", { ns: "sidebar" })}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -58,54 +89,74 @@ export default function Sidebar({ onNewChat, totalCount }: Props) {
             }
           }}
         />
-        <Button 
-          className={styles.newChat} 
-          onClick={onNewChat}
+        <Button
+          className={styles.newChat}
+          onClick={() => {
+            onNewChat?.();
+            onClose();
+          }}
         >
-          {t("newChat")}
+          {t("newChat", { ns: "sidebar" })}
         </Button>
 
         <div className={styles.section}>
           <span className={styles.sectionLabel}>
-            {t("search")}
+            {t("search", { ns: "sidebar" })}
           </span>
 
           <div
             className={`${styles.menuItem} ${viewMode === "all" ? styles.active : ""
               }`}
-            onClick={showAll}
+            onClick={() => {
+              showAll();
+              onClose();
+            }}
           >
-            <span>{t("all")}</span>
+            <span>{t("all", { ns: "sidebar" })}</span>
             <span className={styles.count}>{totalCount}</span>
           </div>
 
           <div
             className={`${styles.menuItem} ${isFaqActive ? styles.active : ""
               }`}
-            onClick={showFaqCategory}
+            onClick={() => {
+              showFaqCategory();
+              onClose();
+            }}
           >
-            {t("faq")}
+            {t("faq", { ns: "sidebar" })}
           </div>
         </div>
 
         <div className={styles.section}>
-          <span className={styles.sectionLabel}>{t("myChat")}</span>
-          <MyChat />
+          <span className={styles.sectionLabel}>{t("myChat", { ns: "sidebar" })}</span>
+          <MyChat onClick={onClose}/>
         </div>
         <div className={styles.sidebar_footer}>
-          <UserProfile />
+          <Button onClick={handleClick} className={styles.mobileLogout}>
+            {isLoggedIn ? t("logout", { ns: "auth" }) : t("login", { ns: "auth" })}
+          </Button>
+          <UserProfile className={styles.userprofile} />
         </div>
       </aside>
+
+      {isOpen && (
+        <div
+          className={styles.overlay}
+          onClick={onClose}
+        />
+      )}
+
       {open && (
         <Modal
           open={open}
           onClose={() => setOpen(false)}
         >
           <div className={styles.searchModal}>
-            <h3>{t("searchResult")}</h3>
+            <h3>{t("searchResult", { ns: "sidebar" })}</h3>
 
             {results.length === 0 ? (
-              <p>{t("noResult")}</p>
+              <p>{t("noResult", { ns: "sidebar" })}</p>
             ) : (
               results.map((item, index) => (
                 <div
@@ -115,6 +166,7 @@ export default function Sidebar({ onNewChat, totalCount }: Props) {
                     selectChat(item.roomId);
                     setOpen(false);
                     setQuery("");
+                    onClose();
                   }}
                 >
                   <strong>{item.title}</strong>

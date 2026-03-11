@@ -10,7 +10,19 @@ interface UserInfo {
   profileImage?: string;
 }
 
-export default function UserProfile() {
+interface Props {
+  className?: string;
+}
+
+/* 데모 데이터 */
+const DEMO_USER: UserInfo = {
+  name: "홍길동",
+  major: "컴퓨터소프트웨어학부",
+  studentId: "20201234",
+  profileImage: "",
+};
+
+export default function UserProfile(className: Props) {
   const { accessToken, isLoggedIn } = useUserStore();
   const { t } = useTranslation("common");
 
@@ -20,6 +32,11 @@ export default function UserProfile() {
   useEffect(() => {
     async function fetchUser() {
       if (!isLoggedIn || !accessToken) return;
+
+      if (!accessToken) {
+        setUser(DEMO_USER);
+        return;
+      }
 
       try {
         setLoading(true);
@@ -39,6 +56,8 @@ export default function UserProfile() {
 
       } catch (error) {
         console.error("User load failed", error);
+        /* API 실패 시 데모 데이터 */
+        setUser(DEMO_USER);
       } finally {
         setLoading(false);
       }
@@ -64,7 +83,7 @@ export default function UserProfile() {
   if (loading || !user) return null;
 
   return (
-    <div className={styles.profile}>
+    <div className={`${styles.profile} ${className ?? ""}`}>
       <div className={styles.avatarWrapper}>
         {user.profileImage ? (
           <img src={user.profileImage} alt={t("profile")} />

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import styles from "./FaqCategory.module.css";
 import { useChatStore } from "@/stores/chatStore";
 import { useTranslation } from "react-i18next";
+import { useUserStore } from "@/stores/userStore";
 
 interface FaqCategoryItem {
   id: number;
@@ -10,8 +11,9 @@ interface FaqCategoryItem {
 
 export default function FaqCategory() {
   const { showFaqList } = useChatStore();
-  //const { i18n } = useTranslation();
-  const { t } = useTranslation("faq");
+  const { t, i18n } = useTranslation("faq");
+  const { isLoggedIn } = useUserStore();
+
   const [categories, setCategories] = useState<FaqCategoryItem[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -20,36 +22,51 @@ export default function FaqCategory() {
       try {
         setLoading(true);
 
-        const demo = [
-          { id: 1, title: "학사" },
-          { id: 2, title: "기숙사" },
-          { id: 3, title: "장학" },
-          { id: 4, title: "수강신청" },
-          { id: 5, title: "졸업" },
-          { id: 6, title: "등록" },
-        ];
+        /* 학생 / 게스트 API 분기 */
+        const endpoint = isLoggedIn
+          ? "/api/student/faq/categories"
+          : "/api/guest/faq/categories";
 
-        setCategories(demo);
+        const res = await fetch(
+          `${endpoint}?lang=${i18n.language}`
+        );
 
-        // const res = await fetch(
-        //   `/api/faq/categories?lang=${i18n.language}`
-        // );
+        if (!res.ok) {
+          throw new Error("Category load failed");
+        }
 
-        // if (!res.ok) {
-        //   throw new Error("Category load failed");
-        // }
+        const data = await res.json();
+        setCategories(data);
 
-        // const data = await res.json();
-        // setCategories(data);
       } catch (error) {
         console.error("FAQ 카테고리 불러오기 실패", error);
+
+        /* 데모 데이터 */
+        const demo = isLoggedIn
+          ? [
+              { id: 1, title: "학사" },
+              { id: 2, title: "기숙사" },
+              { id: 3, title: "장학" },
+              { id: 4, title: "수강신청" },
+              { id: 5, title: "졸업" },
+              { id: 6, title: "등록" },
+            ]
+          : [
+              { id: 1, title: "입학" },
+              { id: 2, title: "학과소개" },
+              { id: 3, title: "등록금" },
+              { id: 4, title: "기숙사" },
+              { id: 5, title: "캠퍼스생활" },
+            ];
+
+        setCategories(demo);
       } finally {
         setLoading(false);
       }
     }
 
     fetchCategories();
-  }, []); //api연결시 [i18n.language]
+  }, [i18n.language, isLoggedIn]);
 
   return (
     <section className={styles.container}>

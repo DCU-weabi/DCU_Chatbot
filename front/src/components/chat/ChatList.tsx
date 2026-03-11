@@ -18,7 +18,10 @@ export default function ChatList({ messages }: Props) {
   return (
     <div className={styles.list}>
       {messages.map((msg) => (
-        <div key={msg.id}>
+        <div
+          key={msg.id}
+          className={`${styles.messageWrapper} ${styles[msg.role]}`}
+        >
           <ChatMessage
             id={msg.id}
             role={msg.role}
@@ -37,7 +40,8 @@ export default function ChatList({ messages }: Props) {
                     />
                   ) : (
                     <div className={styles.fileBox}>
-                      <img src="/icon/file_icon.svg" alt={t("file")}/> {file.name}
+                      <img src="/icon/file_icon.svg" alt={t("file")} /> {file.name}
+                      {file.name}
                     </div>
                   )}
                 </div>

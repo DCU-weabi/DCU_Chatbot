@@ -1,5 +1,6 @@
 .container {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--dcu-white);
@@ -10,8 +11,10 @@
 
 .body {
   flex: 1;
+  display: flex;
   overflow-y: auto;
   padding: 20px;
+  min-height: 0;
 
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -25,4 +28,24 @@
   text-align: center;
   padding: 40px;
   color: var(--dcu-profile);
+}
+
+@media (max-width:1024px){
+
+  .body{
+    padding:12px;
+  }
+
+}
+
+@media (max-width:768px){
+
+  .body{
+    padding:8px;
+  }
+
+  .container{
+    height:100%;
+  }
+
 }
