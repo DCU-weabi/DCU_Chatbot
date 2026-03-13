@@ -5,12 +5,22 @@
   padding: 0 36px 36px 36px;
   display: flex;
   flex-direction: column;
+  background: radial-gradient(1200px 400px at 20% -10%, rgba(0, 84, 166, 0.10), transparent 55%),
+    radial-gradient(800px 300px at 90% 0%, rgba(33, 150, 243, 0.10), transparent 45%),
+    var(--dcu-white);
 }
 
 .heading {
   font-size: 32px;
   font-weight: 700;
   margin: 12px 0;
+}
+
+.subheading {
+  margin: 0 0 18px 0;
+  color: rgba(17, 24, 39, 0.7);
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 .grid {
@@ -22,17 +32,19 @@
 }
 
 .card {
-  padding: 10px 8px; 
-  border-radius: 60px;
-  background: var(--chat-blue);
+  padding: 14px 14px;
+  border-radius: 18px;
+  background: rgba(0, 84, 166, 0.08);
+  border: 1px solid rgba(0, 84, 166, 0.18);
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  font-size: 22px;
-  font-weight: 600;
-  color: #111;
+  font-size: 18px;
+  font-weight: 800;
+  color: rgba(17, 24, 39, 0.92);
+  letter-spacing: -0.01em;
 
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -40,7 +52,15 @@
 
 .card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.10);
+}
+
+.empty {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px dashed rgba(0, 0, 0, 0.18);
+  color: rgba(17, 24, 39, 0.7);
+  background: rgba(255, 255, 255, 0.6);
 }
 
 @media (max-width: 768px) {
@@ -50,7 +70,7 @@
 
   .card {
     height: 100px;
-    font-size: 22px;
+    font-size: 18px;
   }
 }
 
@@ -67,6 +87,11 @@
     margin-bottom:14px;
   }
 
+  .subheading {
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
   .grid{
     grid-template-columns: repeat(2,1fr);
     gap:12px;
@@ -74,7 +99,7 @@
 
   .card{
     height:72px;
-    font-size:16px;
+    font-size:15px;
     border-radius:16px;
   }
 

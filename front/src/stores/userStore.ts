@@ -12,7 +12,7 @@ interface UserState {
 
   login: (data: {
     accessToken: string;
-    refreshToken: string;
+    refreshToken?: string | null;
     userId: string;
     role: UserRole;
   }) => void;
@@ -33,7 +33,7 @@ export const useUserStore = create<UserState>()(
         set({
           isLoggedIn: true,
           accessToken,
-          refreshToken,
+          refreshToken: refreshToken ?? null,
           userId,
           role,
         }),

@@ -9,14 +9,14 @@ import { useTranslation } from "react-i18next";
 
 interface Props {
   messages: ChatMessage[];
-  onSend: (msg: string, files?: File[]) => void;
+  onSend: (msg: string, files?: File[], language?: string) => void;
   onBack?: () => void;
   isLoading?: boolean;
 }
 
-export default function ChatContainer({ 
-  messages, 
-  onSend, 
+export default function ChatContainer({
+  messages,
+  onSend,
   onBack,
   isLoading = false,
 }: Props) {
