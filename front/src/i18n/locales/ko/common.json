@@ -1,0 +1,14 @@
+{
+  "title": "Chat",
+  "confirm": "확인",
+  "cancel": "취소",
+  "delete": "삭제",
+  "loading": "로딩중",
+  "error": "오류가 발생했습니다.",
+  "deleteConfirm": "[{{title}}] 삭제하시겠습니까?",
+  "universityName": "대구가톨릭대학교",
+  "logoAlt": "대구가톨릭대학교 로고",
+  "close": "닫기",
+  "profile": "프로필 이미지",
+  "guest": "게스트"
+}

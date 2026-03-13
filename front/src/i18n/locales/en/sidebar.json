@@ -1,0 +1,16 @@
+{
+  "search": "Search chat",
+  "newChat": "New Chat",
+  "chat": "Chat",
+  "all": "All",
+  "faq": "FAQ",
+  "myChat": "My Chat",
+  "searchResult": "Search Results",
+  "noResult": "No search results found.",
+  "empty": "No chat history yet.",
+  "file": "Upload File",
+  "emotion": "Add Emoji",
+  "picture": "Upload Image",
+  "send": "Send",
+  "placeholder": "Ask anything."
+}

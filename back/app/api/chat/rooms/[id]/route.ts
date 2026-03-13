@@ -2,6 +2,28 @@ import { db } from "@/lib/db";
 import { ok, bad, serverError } from "@/lib/http";
 import { getUserFromRequest } from "@/lib/auth.server";
 
+const FRONT_ORIGIN = "http://localhost:5173";
+
+function withCors(res: Response) {
+  res.headers.set("Access-Control-Allow-Origin", FRONT_ORIGIN);
+  res.headers.set("Access-Control-Allow-Methods", "DELETE, OPTIONS");
+  res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.headers.set("Access-Control-Allow-Credentials", "true");
+  return res;
+}
+
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": FRONT_ORIGIN,
+      "Access-Control-Allow-Methods": "DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Allow-Credentials": "true",
+    },
+  });
+}
+
 export async function DELETE(
   req: Request,
   { params }: { params: { id: string } }
@@ -20,16 +42,16 @@ export async function DELETE(
     });
 
     if (!room) {
-      return bad("채팅방을 찾을 수 없습니다.", 404, "ROOM_NOT_FOUND");
+      return withCors(bad("채팅방을 찾을 수 없습니다.", 404, "ROOM_NOT_FOUND"));
     }
 
     if (isMember) {
       if (!authed || room.userId !== authed.id) {
-        return bad("접근 권한이 없습니다.", 403, "FORBIDDEN");
+        return withCors(bad("접근 권한이 없습니다.", 403, "FORBIDDEN"));
       }
     } else {
       if (!guestSessionId) {
-        return bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED");
+        return withCors(bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED"));
       }
 
       const session = await db.chatSession.findUnique({
@@ -38,7 +60,7 @@ export async function DELETE(
       });
 
       if (!session || session.id !== room.sessionId) {
-        return bad("접근 권한이 없습니다.", 403, "FORBIDDEN");
+        return withCors(bad("접근 권한이 없습니다.", 403, "FORBIDDEN"));
       }
     }
 
@@ -47,13 +69,15 @@ export async function DELETE(
       db.chatRoom.delete({ where: { id: roomId } }),
     ]);
 
-    return ok({
+    return withCors(
+      ok({
       ok: true,
       message: "채팅방이 삭제되었습니다.",
       deletedRoomId: roomId,
-    });
+      })
+    );
   } catch (e) {
     console.error("CHAT_ROOM_DELETE_ERROR", e);
-    return serverError();
+    return withCors(serverError());
   }
 }

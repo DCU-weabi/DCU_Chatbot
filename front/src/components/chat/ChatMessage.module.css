@@ -1,0 +1,41 @@
+.message {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+   animation: fadeIn 0.2s ease;
+}
+
+.user {
+  background-color: var(--dcu-blue);
+  color: var(--dcu-white);
+  margin-left: auto;
+}
+
+.chatbot {
+  border: 1px solid var(--dcu-blue);
+  color:var(--dcu-blue);
+  margin-right: auto;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+
+  .message {
+    max-width: 80%;
+    font-size: 14px;
+  }
+
+}

@@ -1,0 +1,75 @@
+.wrapper {
+  height: 100vh;
+  background-color: var(--dcu-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.card {
+  width: 700px;
+  background-color: var(--dcu-blue);
+  border-radius: 30px;
+  padding: 60px;
+  color: var(--dcu-white);
+  text-align: center;
+}
+
+.logoArea {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo {
+  width: 150px;
+}
+
+.logoArea h1 {
+  font-size: 36px;
+}
+
+.formGroup {
+  text-align: left;
+  margin-bottom: 30px;
+}
+
+.formGroup label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.formGroup input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border: none;
+  font-size: 18px;
+  background-color: var(--dcu-white);
+  outline: none;
+}
+
+.errorText {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #d12f2f;
+}
+
+.loginBtn {
+  width: 100%;
+  padding: 14px;
+  font-size: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--dcu-white);
+  background: transparent;
+  color: var(--dcu-white);
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.loginBtn:hover {
+  background-color: var(--button-hover);
+}

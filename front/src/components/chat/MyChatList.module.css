@@ -1,0 +1,48 @@
+.panel {
+  width: 220px;
+  background: var(--dcu-white);
+  border-radius: 20px;
+  position: relative;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+
+.panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.panel li {
+  cursor: pointer;
+  position: static;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.panel li:hover {
+  background: var(--hover-color);
+}
+
+.panel li .item {
+  background: var(--hover-color);
+  position: relative;
+}
+
+.panel li .item::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--dcu-blue);
+  border-radius: 2px;
+}

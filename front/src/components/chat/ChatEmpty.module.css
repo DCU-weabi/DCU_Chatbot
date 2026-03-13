@@ -1,0 +1,5 @@
+.empty {
+  text-align: center;
+  color: var(--inputbox-color);
+  margin-top: 80px;
+}

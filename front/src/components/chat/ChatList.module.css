@@ -1,0 +1,63 @@
+.list {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+
+  scrollbar-width: none;      
+  -ms-overflow-style: none; 
+}
+
+.list::-webkit-scrollbar {
+  display: none;              
+}
+
+.fileArea {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fileBox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f3f4f6;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.image {
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+  object-fit: cover;
+  margin-top: 6px;
+}
+
+.messageWrapper {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+
+.user {
+  align-items: flex-end;
+}
+
+.chatbot {
+  align-items: flex-start;
+}
+
+@media (max-width: 768px) {
+
+  .list {
+    gap: 6px;
+  }
+
+  .image {
+    max-width: 160px;
+  }
+
+}
