@@ -1,0 +1,14 @@
+{
+  "title": "Chat",
+  "confirm": "Confirm",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "loading": "Loading",
+  "error": "An error has occurred.",
+  "deleteConfirm": "Are you sure you want to delete [{{title}}]?",
+  "universityName": "Daegu Catholic University",
+  "logoAlt": "Daegu Catholic University Logo",
+  "close": "Close",
+  "profile": "Profile Image",
+  "guest": "Guest"
+}

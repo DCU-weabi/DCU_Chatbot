@@ -1,0 +1,16 @@
+{
+  "search": "Search chat",
+  "newChat": "새 채팅",
+  "chat": "채팅",
+  "all": "All",
+  "faq": "FAQ",
+  "myChat": "내 채팅",
+  "searchResult": "검색 결과",
+  "noResult": "검색 결과가 없습니다.",
+  "empty": "아직 채팅 기록이 없습니다.",
+  "file": "파일 업로드",
+  "emotion": "이모지 업로드",
+  "picture": "이미지 업로드",
+  "send": "보내기",
+  "placeholder": "무엇이든 물어보세요."
+}

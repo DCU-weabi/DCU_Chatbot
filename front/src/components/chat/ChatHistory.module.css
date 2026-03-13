@@ -1,0 +1,92 @@
+.container {
+  flex: 1;
+  min-height: 0; 
+  border: 1px solid var(--dcu-profile);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.heading {
+  font-size: 32px;
+  margin: 0 0 24px 0;
+}
+
+.list {
+  flex: 1;
+  min-height: 0; 
+  display: flex;
+  flex-direction: column; 
+  gap: 12px;
+
+  overflow-y: auto;
+
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
+}
+
+.list::-webkit-scrollbar {
+  display: none; 
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.description {
+  margin: 0;
+  color: #333;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #888;
+  font-size: 18px;
+  transition: 0.2s;
+}
+
+.deleteBtn:hover {
+  color: #d11a2a;
+}
+
+@media (max-width:768px){
+  .container{
+    border:none;
+    border-radius:0;
+    height: 100%;
+  }
+
+  .heading{
+    font-size:22px;
+    margin-bottom:16px;
+  }
+
+  .list{
+    gap:8px;
+  }
+
+  .title{
+    font-size:15px;
+  }
+
+  .description{
+    font-size:13px;
+  }
+
+  .deleteBtn{
+    font-size:20px;
+    padding:6px;
+  }
+
+}
