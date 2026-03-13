@@ -1,0 +1,15 @@
+# Node
+node_modules/
+.env
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Build
+dist/
+build/
+
+# OS
+.DS_Store
