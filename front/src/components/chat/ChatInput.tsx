@@ -3,7 +3,11 @@ import { useTranslation } from "react-i18next";
 import styles from "./ChatInput.module.css";
 
 interface Props {
-  onSend: (text: string, files?: File[]) => void;
+  onSend: (
+    text: string,
+    files?: File[],
+    language?: string,
+  ) => void;
 }
 
 interface PreviewFile {
@@ -18,14 +22,15 @@ export default function ChatInput({ onSend }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
-const { t } = useTranslation("sidebar");
+  const { t, i18n } = useTranslation("sidebar");
 
   const handleSend = () => {
     if (!text.trim() && files.length === 0) return;
 
     onSend(
       text,
-      files.map((item) => item.file)
+      files.map((item) => item.file),
+      i18n.language
     );
 
     files.forEach((item) => {
@@ -89,31 +94,31 @@ const { t } = useTranslation("sidebar");
   return (
     <div className={styles.wrapper}>
       {files.length > 0 && (
-          <div className={styles.preview}>
-            {files.map((item, index) => (
-              <div key={index} className={styles.fileItem}>
-                {item.preview ? (
-                  <img
-                    src={item.preview}
-                    alt="preview"
-                    className={styles.thumbnail}
-                  />
-                ) : (
-                  <div className={styles.fileIcon}>📄</div>
-                )}
+        <div className={styles.preview}>
+          {files.map((item, index) => (
+            <div key={index} className={styles.fileItem}>
+              {item.preview ? (
+                <img
+                  src={item.preview}
+                  alt="preview"
+                  className={styles.thumbnail}
+                />
+              ) : (
+                <div className={styles.fileIcon}>📄</div>
+              )}
 
-                <span className={styles.fileName}>{item.file.name}</span>
+              <span className={styles.fileName}>{item.file.name}</span>
 
-                <button
-                  className={styles.removeBtn}
-                  onClick={() => handleRemoveFile(index)}
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+              <button
+                className={styles.removeBtn}
+                onClick={() => handleRemoveFile(index)}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className={styles.box}>
         <textarea
           ref={textareaRef}
@@ -132,13 +137,13 @@ const { t } = useTranslation("sidebar");
 
         <div className={styles.icons}>
           <button onClick={() => fileInputRef.current?.click()}>
-            <img src="/icon/file_icon.svg" alt={t("file")}/>
+            <img src="/icon/file_icon.svg" alt={t("file")} />
           </button>
           <button onClick={() => setShowEmoji((prev) => !prev)}>
-            <img src="/icon/emotion_icon.svg" alt={t("emotion")}/>
+            <img src="/icon/emotion_icon.svg" alt={t("emotion")} />
           </button>
           <button onClick={() => imageInputRef.current?.click()}>
-            <img src="/icon/picture_icon.svg" alt={t("picture")}/>
+            <img src="/icon/picture_icon.svg" alt={t("picture")} />
           </button>
         </div>
 
@@ -147,7 +152,7 @@ const { t } = useTranslation("sidebar");
           disabled={!text.trim() && files.length === 0}
           className={styles.sendBtn}
         >
-          <img src="/icon/send_icon.svg" alt={t("send")}/>
+          <img src="/icon/send_icon.svg" alt={t("send")} />
         </button>
 
         <input

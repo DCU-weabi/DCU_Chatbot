@@ -1,10 +1,10 @@
 export interface FaqCategory {
-  id: number;
+  id: string;
   title: string;
 }
 
 export interface FaqItemType {
-  id: number;
+  id: string;
   question: string;
   answer: string;
 }

@@ -2,6 +2,16 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ChatRoom } from "@/types/chat";
 import { useUserStore } from "./userStore";
+import { faqAnswerApi } from "@/lib/api";
+
+const BASE_URL = import.meta.env.VITE_BACKEND_URL;
+
+function displayFaqQuestion(q: string) {
+  const trimmed = q.trim();
+  return trimmed.startsWith("[DEMO]")
+    ? trimmed.replace(/^\[DEMO\]\s*/, "")
+    : trimmed;
+}
 
 interface ChatState {
   chatRooms: ChatRoom[];
@@ -17,10 +27,11 @@ interface ChatState {
   showAll: () => void;
   showFaqCategory: () => void;
   showFaqList: (category: string) => void;
-  startFaqChat: (question: string) => Promise<void>;
+  startFaqChat: (question: string, lang?: string) => Promise<void>;
 
   createNewChat: () => void;
   selectChat: (id: string) => void;
+  syncChatRoomId: (tempId: string, realId: string) => void;
   addMessage: (
     content: string,
     role: "user" | "chatbot",
@@ -113,6 +124,15 @@ export const useChatStore = create<ChatState>()(
           viewMode: "chat",
         }),
 
+      syncChatRoomId: (tempId, realId) =>
+        set((state) => ({
+          chatRooms: state.chatRooms.map((room) =>
+            room.id === tempId ? { ...room, id: realId } : room
+          ),
+          activeChatId:
+            state.activeChatId === tempId ? realId : state.activeChatId,
+        })),
+
       addMessage: (content, role, files) => {
         const { activeChatId, chatRooms } = get();
 
@@ -188,19 +208,19 @@ export const useChatStore = create<ChatState>()(
         });
       },
 
-      startFaqChat: async (question) => {
+      startFaqChat: async (question, lang) => {
         const newId = crypto.randomUUID();
 
         const newRoom: ChatRoom = {
           id: newId,
-          title: generateTitle(question),
+          title: generateTitle(displayFaqQuestion(question)),
           createdAt: Date.now(),
           updatedAt: Date.now(),
           messages: [
             {
               id: crypto.randomUUID(),
               role: "user",
-              content: question,
+              content: displayFaqQuestion(question),
             },
           ],
         };
@@ -211,8 +231,14 @@ export const useChatStore = create<ChatState>()(
           viewMode: "chat",
         }));
 
-        // 나중에 LLM 호출로 교체
-        const response = "해당 질문에 대한 답변입니다.";
+        let response = "해당 질문에 대한 답변을 찾을 수 없습니다.";
+
+        try {
+          const data = await faqAnswerApi({ question, lang });
+          response = typeof data?.answer === "string" ? data.answer : response;
+        } catch (e) {
+          console.error("FAQ answer load failed", e);
+        }
 
         set((state) => ({
           chatRooms: state.chatRooms.map((room) =>
@@ -240,12 +266,13 @@ export const useChatStore = create<ChatState>()(
         const { accessToken } = useUserStore.getState();
 
         try {
-          const res = await fetch("/api/chat/migrate", {
+          const res = await fetch(`${BASE_URL}/api/chat/migrate`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${accessToken}`,
             },
+            credentials: "include",
             body: JSON.stringify({ chatRooms }),
           });
 
@@ -263,10 +290,11 @@ export const useChatStore = create<ChatState>()(
         try {
           const { accessToken } = useUserStore.getState();
 
-          const res = await fetch(`/api/chat`, {
+          const res = await fetch(`${BASE_URL}/api/chat`, {
             headers: {
               Authorization: `Bearer ${accessToken}`,
             },
+            credentials: "include",
           });
 
           if (!res.ok) {
@@ -275,8 +303,11 @@ export const useChatStore = create<ChatState>()(
 
           const data = await res.json();
 
-          const normalized: ChatRoom[] = data.map((room: any) => ({
-            ...room,
+          const rooms: any[] = Array.isArray(data?.rooms) ? data.rooms : [];
+
+          const normalized: ChatRoom[] = rooms.map((room: any) => ({
+            id: room.id,
+            title: room.title,
             createdAt:
               typeof room.createdAt === "string"
                 ? new Date(room.createdAt).getTime()
@@ -285,6 +316,13 @@ export const useChatStore = create<ChatState>()(
               typeof room.updatedAt === "string"
                 ? new Date(room.updatedAt).getTime()
                 : room.updatedAt,
+            messages: Array.isArray(room.recentMessages)
+              ? room.recentMessages.map((m: any) => ({
+                id: m.id,
+                role: m.sender === "AI" ? "chatbot" : "user",
+                content: m.content,
+              }))
+              : [],
           }));
 
           if (normalized.length > 0) {
@@ -315,11 +353,12 @@ export const useChatStore = create<ChatState>()(
 
         if (isLoggedIn) {
           try {
-            const res = await fetch(`/api/chat/${id}`, {
+            const res = await fetch(`${BASE_URL}/api/chat/rooms/${id}`, {
               method: "DELETE",
               headers: {
                 Authorization: `Bearer ${accessToken}`,
               },
+              credentials: "include",
             });
 
             if (!res.ok) {

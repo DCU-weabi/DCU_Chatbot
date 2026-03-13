@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import styles from "./UserProfile.module.css";
 import { useUserStore } from "@/stores/userStore";
 import { useTranslation } from "react-i18next";
+import { getMeApi } from "@/lib/api";
 
 interface UserInfo {
   name: string;
@@ -31,28 +32,18 @@ export default function UserProfile(className: Props) {
 
   useEffect(() => {
     async function fetchUser() {
-      if (!isLoggedIn || !accessToken) return;
-
-      if (!accessToken) {
-        setUser(DEMO_USER);
-        return;
-      }
+      if (!isLoggedIn) return;
 
       try {
         setLoading(true);
+        const data = await getMeApi();
 
-        const res = await fetch("/api/users/me", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+        setUser({
+          name: data?.user?.email ?? DEMO_USER.name,
+          major: DEMO_USER.major,
+          studentId: data?.user?.id ?? DEMO_USER.studentId,
+          profileImage: "",
         });
-
-        if (!res.ok) {
-          throw new Error("User fetch failed");
-        }
-
-        const data = await res.json();
-        setUser(data);
 
       } catch (error) {
         console.error("User load failed", error);
