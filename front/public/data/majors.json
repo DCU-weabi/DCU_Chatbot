@@ -1,0 +1,162 @@
+[
+  {
+    "college": "프란치스코칼리지",
+    "departments": [
+      { "department": "프란치스코칼리지" },
+      { "department": "자율전공학부" },
+      { "department": "국제한국어전공" },
+      { "department": "글쓰기말하기센" }
+    ]
+  },
+  {
+    "college": "글로벌비즈니스대학",
+    "departments": [
+      { "department": "영어학과" },
+      { "department": "일어일문학과" },
+      { "department": "글로벌항공서비스학과" },
+      { "department": "문화콘텐츠학과" },
+      { "department": "경영학과" },
+      { "department": "회계사무학과" },
+      { "department": "호텔관광학과" }
+    ]
+  },
+  {
+    "college": "신학대학",
+    "departments": [
+      { "department": "신학부", "majors": ["신학전공", "철학전공"] }
+    ]
+  },
+  {
+    "college": "바이오메디대학",
+    "departments": [
+      { "department": "식품영양학과" },
+      { "department": "보건관리학과" },
+      { "department": "외식조리제과제빵학과" },
+      { "department": "제약공학과" },
+      { "department": "언어청각치료학과" },
+      { "department": "의료재활학과" },
+      { "department": "안경광학과" },
+      { "department": "보건의료경영학과" },
+      { "department": "생활체육학과" },
+      { "department": "바이오메디대학자율학부" },
+      { "department": "반려동물보건학과" },
+      { "department": "방사선학과" },
+      { "department": "물리치료학과" }
+    ]
+  },
+  {
+    "college": "공과대학",
+    "departments": [
+      { "department": "기계공학과" },
+      { "department": "미래자동차공학과" },
+      { "department": "전기공학과" },
+      { "department": "건축공학과" },
+      { "department": "배터리공학과" },
+      { "department": "소방방재학과" },
+      { "department": "반도체전자공학과" },
+      { "department": "로봇공학과" },
+      { "department": "건축학과" }
+    ]
+  },
+  {
+    "college": "소프트웨어융합대학",
+    "departments": [
+      {
+        "department": "컴퓨터소프트웨어학부",
+        "majors": ["컴퓨터공학전공", "IT운영관리전공", "사이버보안전공", "게임공학전공"]
+      },
+      { "department": "AI빅데이터공학과" },
+      { "department": "소프트웨어융합학과" }
+    ]
+  },
+  {
+    "college": "의과대학",
+    "departments": [{ "department": "의예과(의학과)" }]
+  },
+  {
+    "college": "간호대학",
+    "departments": [{ "department": "간호학과" }]
+  },
+  {
+    "college": "약학대학",
+    "departments": [{ "department": "약학부" }]
+  },
+  {
+    "college": "사회과학대학",
+    "departments": [
+      { "department": "문헌정보학과" },
+      { "department": "심리학과" },
+      { "department": "아동학과" },
+      { "department": "사회복지학과" },
+      { "department": "미디어영상광고홍보학부", "majors": ["미디어영상전공", "광고홍보전공"] },
+      { "department": "행정법무학과" },
+      { "department": "경찰행정학과" },
+      { "department": "군사학과" },
+      { "department": "사회과학대학자율학부" }
+    ]
+  },
+  {
+    "college": "사범대학",
+    "departments": [
+      { "department": "교육학과" },
+      { "department": "국어교육과" },
+      { "department": "영어교육과" },
+      { "department": "수학교육과" },
+      { "department": "역사교육과" },
+      { "department": "지리교육과" },
+      { "department": "유아교육과" },
+      { "department": "체육교육과" }
+    ]
+  },
+  {
+    "college": "음악공연예술대학",
+    "departments": [
+      { "department": "음악학과" },
+      { "department": "실용음악과" },
+      { "department": "예술치료학과" }
+    ]
+  },
+  {
+    "college": "디자인대학",
+    "departments": [
+      { "department": "시각디자인과" },
+      { "department": "산업디자인과" },
+      { "department": "뉴미디어&게임디자인과" },
+      { "department": "패션디자인과" },
+      { "department": "웹툰애니창작과" },
+      { "department": "금속,주얼리디자인과" }
+    ]
+  },
+  {
+    "college": "유스티노자유대학",
+    "departments": [
+      { "department": "경찰탐정학과" },
+      { "department": "복지서비스학과" },
+      { "department": "부동산경영학과" },
+      { "department": "상담심리학과" },
+      { "department": "창업경영학과" },
+      { "department": "바이오융합학과" }
+    ]
+  },
+  {
+    "college": "경북미래라이프대학",
+    "departments": [
+      {
+        "department": "라이프케어학부",
+        "majors": ["뷰티케어전공", "건강식품관리전공", "원예치료전공", "한국어다문화전공"]
+      },
+      {
+        "department": "첨단사업학부",
+        "majors": ["에너지부품소재전공", "미래자동차부품전공"]
+      }
+    ]
+  },
+  {
+    "college": "창의융합대학",
+    "departments": [{ "department": "창의융합대학" }]
+  },
+  {
+    "college": "인터내셔널",
+    "departments": [{ "department": "인터내셔널학부" }]
+  }
+]

@@ -9,10 +9,10 @@ function toInt(v: string | null, def: number) {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const roomId = params.id;
+    const { id: roomId } = await context.params;
     const url = new URL(req.url);
     const sessionId = url.searchParams.get("sessionId");
     const limit = toInt(url.searchParams.get("limit"), 200);

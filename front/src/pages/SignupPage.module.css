@@ -1,0 +1,148 @@
+.wrapper {
+  min-height: 100vh;
+  background-color: var(--dcu-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: 720px;
+  max-width: calc(100vw - 32px);
+  background-color: var(--dcu-blue);
+  border-radius: 30px;
+  padding: 48px;
+  color: var(--dcu-white);
+  text-align: center;
+}
+
+.logoArea {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 120px;
+}
+
+.logoArea h1 {
+  margin: 0;
+  font-size: 34px;
+}
+
+.formGroup {
+  text-align: left;
+  margin-bottom: 18px;
+}
+
+.formGroup label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+  background-color: var(--dcu-white);
+  outline: none;
+  color: #111827;
+}
+
+.inlineRow {
+  display: grid;
+  grid-template-columns: 1fr 130px;
+  gap: 10px;
+}
+
+.emailField {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  background-color: var(--dcu-white);
+  overflow: hidden;
+}
+
+.emailField input {
+  border-radius: 0;
+}
+
+.emailSuffix {
+  padding: 0 16px;
+  color: #4b5563;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.inlineButton,
+.signupBtn {
+  border: 1px solid var(--dcu-white);
+  background: transparent;
+  color: var(--dcu-white);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.inlineButton {
+  padding: 0 12px;
+}
+
+.signupBtn {
+  width: 100%;
+  padding: 14px;
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+.inlineButton:hover,
+.signupBtn:hover {
+  background-color: var(--button-hover);
+}
+
+.messageText {
+  margin: 8px 0;
+  color: #d1fadf;
+}
+
+.errorText {
+  margin: 8px 0;
+  color: #ffd5d5;
+}
+
+.loginLink {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--dcu-white);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 28px 18px;
+  }
+
+  .logoArea {
+    flex-direction: column;
+  }
+
+  .inlineRow {
+    grid-template-columns: 1fr;
+  }
+
+  .logoArea h1 {
+    font-size: 26px;
+  }
+
+  .emailSuffix {
+    font-size: 14px;
+  }
+}

@@ -31,6 +31,41 @@ import zhTWChat from "./locales/zh-TW/chat.json";
 import zhTWAuth from "./locales/zh-TW/auth.json";
 import zhTWFaq from "./locales/zh-TW/faq.json";
 
+const SUPPORTED_LANGUAGES = ["ko", "en", "ja", "zh-CN", "zh-TW"] as const;
+
+function detectBrowserLanguage() {
+  const browserLanguages = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+
+  for (const language of browserLanguages) {
+    const normalized = language.toLowerCase();
+
+    if (normalized.startsWith("ko")) return "ko";
+    if (normalized.startsWith("en")) return "en";
+    if (normalized.startsWith("ja")) return "ja";
+    if (normalized === "zh-tw" || normalized === "zh-hk" || normalized === "zh-mo") {
+      return "zh-TW";
+    }
+    if (normalized.startsWith("zh")) return "zh-CN";
+  }
+
+  return "ko";
+}
+
+function getInitialLanguage() {
+  const savedLanguage = localStorage.getItem("lang");
+
+  if (
+    savedLanguage &&
+    SUPPORTED_LANGUAGES.includes(savedLanguage as (typeof SUPPORTED_LANGUAGES)[number])
+  ) {
+    return savedLanguage;
+  }
+
+  return detectBrowserLanguage();
+}
+
 i18n.use(initReactI18next).init({
   resources: {
     ko: {
@@ -73,7 +108,7 @@ i18n.use(initReactI18next).init({
   ns: ["common", "sidebar", "chat", "auth", "faq"],
   defaultNS: "common",
 
-  lng: localStorage.getItem("lang") || "ko",
+  lng: getInitialLanguage(),
   fallbackLng: "ko",
 
   interpolation: {

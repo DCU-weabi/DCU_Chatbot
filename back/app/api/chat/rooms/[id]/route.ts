@@ -26,10 +26,10 @@ export async function OPTIONS() {
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const roomId = params.id;
+    const { id: roomId } = await context.params;
     const url = new URL(req.url);
     const guestSessionId = url.searchParams.get("sessionId");
 

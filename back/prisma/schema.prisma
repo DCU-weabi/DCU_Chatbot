@@ -29,6 +29,10 @@ enum Sender {
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
+  name         String?
+  college      String?
+  department   String?
+  major        String?
   passwordHash String
   studentId    String?
   role         Role     @default(GUEST)

@@ -7,7 +7,7 @@ interface Props {
 }
 
 export default function MyChatList({ onClick }: Props) {
-  const { chatRooms, selectChat } = useChatStore();
+  const { chatRooms, selectChat, activeChatId } = useChatStore();
   const { t } = useTranslation("sidebar");
 
   if (chatRooms.length === 0) {
@@ -23,7 +23,7 @@ export default function MyChatList({ onClick }: Props) {
         {chatRooms.map((room) => (
           <li
             key={room.id}
-            className={styles.item}
+            className={`${styles.item} ${activeChatId === room.id ? styles.active : ""}`}
             onClick={() => {
               selectChat(room.id);
               onClick?.();

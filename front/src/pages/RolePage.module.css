@@ -9,6 +9,7 @@
 .card {
   background-color: var(--dcu-blue);
   width: 900px;
+  max-width: calc(100vw - 32px);
   height: 600px;
   border-radius: 30px;
   padding: 60px;
@@ -25,6 +26,7 @@
   display: flex;
   justify-content: center;
   gap: 120px;
+  flex-wrap: wrap;
 }
 
 .roleItem {
@@ -53,4 +55,29 @@
 
 .active {
   border: 3px solid var(--dcu-white);
+}
+
+@media (max-width: 768px) {
+  .card {
+    height: auto;
+    padding: 32px 20px;
+  }
+
+  .title {
+    font-size: 28px;
+    margin-bottom: 32px;
+  }
+
+  .roles {
+    gap: 20px;
+  }
+
+  .roleItem img {
+    width: 100px;
+  }
+
+  .roleItem span {
+    margin-top: 12px;
+    font-size: 20px;
+  }
 }

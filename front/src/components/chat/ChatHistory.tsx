@@ -11,12 +11,26 @@ interface Props {
 }
 
 export default function ChatHistory({ chats = [], onSelect }: Props) {
-  const { deleteChat } = useChatStore();
+  const { deleteChat, clearAllChats } = useChatStore();
   const { t } = useTranslation("common");
 
   return (
     <section className={styles.container}>
-      <h1 className={styles.heading}>{t("title")}</h1>
+      <div className={styles.topRow}>
+        <h1 className={styles.heading}>{t("title")}</h1>
+        {chats.length > 0 && (
+          <button
+            className={styles.clearAllBtn}
+            onClick={async () => {
+              const confirmed = window.confirm("전체 채팅을 삭제하시겠습니까?");
+              if (!confirmed) return;
+              await clearAllChats();
+            }}
+          >
+            전체 삭제
+          </button>
+        )}
+      </div>
 
       <div className={styles.list}>
         {chats.map((chat) => {

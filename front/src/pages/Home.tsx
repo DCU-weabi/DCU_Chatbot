@@ -51,6 +51,13 @@ export default function Home() {
     console.log("HOME_HANDLE_SEND_ENTERED", { text, files, language });
 
     const prevActiveChatId = useChatStore.getState().activeChatId;
+    const seedMessages =
+      activeRoom?.isSynced === false
+        ? activeRoom.messages.map((message) => ({
+            role: message.role,
+            content: message.content,
+          }))
+        : [];
 
     addMessage(text, "user", files);
 
@@ -63,13 +70,19 @@ export default function Home() {
         language: language ?? i18n.language,
         sessionId: !isStudent ? getGuestSessionId() : undefined,
         accessToken: isStudent ? accessToken ?? undefined : undefined,
-        chatRoomId: viewMode === "chat" ? activeChatId ?? undefined : undefined,
+        chatRoomId:
+          viewMode === "chat" && activeRoom?.isSynced !== false
+            ? activeChatId ?? undefined
+            : undefined,
+        seedMessages,
         files: files ?? [],
       });
 
       console.log("CHAT_API_RESPONSE", data);
 
-      if (!prevActiveChatId && nextActiveChatId && data?.chatRoomId) {
+      if (activeRoom?.isSynced === false && nextActiveChatId && data?.chatRoomId) {
+        syncChatRoomId(nextActiveChatId, data.chatRoomId);
+      } else if (!prevActiveChatId && nextActiveChatId && data?.chatRoomId) {
         syncChatRoomId(nextActiveChatId, data.chatRoomId);
       } else if (data?.chatRoomId) {
         selectChat(data.chatRoomId);

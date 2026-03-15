@@ -6,8 +6,8 @@ import { getMeApi } from "@/lib/api";
 
 interface UserInfo {
   name: string;
-  major: string;
-  studentId: string;
+  email: string | null;
+  studentId: string | null;
   profileImage?: string;
 }
 
@@ -15,16 +15,8 @@ interface Props {
   className?: string;
 }
 
-/* 데모 데이터 */
-const DEMO_USER: UserInfo = {
-  name: "홍길동",
-  major: "컴퓨터소프트웨어학부",
-  studentId: "20201234",
-  profileImage: "",
-};
-
-export default function UserProfile(className: Props) {
-  const { accessToken, isLoggedIn } = useUserStore();
+export default function UserProfile({ className }: Props) {
+  const { accessToken, isLoggedIn, role } = useUserStore();
   const { t } = useTranslation("common");
 
   const [user, setUser] = useState<UserInfo | null>(null);
@@ -32,30 +24,32 @@ export default function UserProfile(className: Props) {
 
   useEffect(() => {
     async function fetchUser() {
-      if (!isLoggedIn) return;
+      if (!isLoggedIn) {
+        setUser(null);
+        return;
+      }
 
       try {
         setLoading(true);
         const data = await getMeApi();
+        const profile = data?.user;
 
         setUser({
-          name: data?.user?.email ?? DEMO_USER.name,
-          major: DEMO_USER.major,
-          studentId: data?.user?.id ?? DEMO_USER.studentId,
+          name: profile?.name?.trim() || profile?.email || t("profile"),
+          email: profile?.email ?? null,
+          studentId: profile?.studentId ?? null,
           profileImage: "",
         });
-
       } catch (error) {
         console.error("User load failed", error);
-        /* API 실패 시 데모 데이터 */
-        setUser(DEMO_USER);
+        setUser(null);
       } finally {
         setLoading(false);
       }
     }
 
     fetchUser();
-  }, [isLoggedIn, accessToken]);
+  }, [isLoggedIn, accessToken, t]);
 
   if (!isLoggedIn) {
     return (
@@ -84,11 +78,9 @@ export default function UserProfile(className: Props) {
       </div>
 
       <div className={styles.info}>
-        <strong className={styles.name}>
-          {user.name}
-        </strong>
+        <strong className={styles.name}>{user.name}</strong>
         <span className={styles.meta}>
-          {user.major} / {user.studentId}
+          {role.toUpperCase()} / {user.studentId || user.email || "-"}
         </span>
       </div>
     </div>

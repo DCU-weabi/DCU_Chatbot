@@ -16,6 +16,7 @@ function withCors(response: Response) {
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization"
   );
+  response.headers.set("Access-Control-Allow-Credentials", "true");
   return response;
 }
 
@@ -26,6 +27,7 @@ export async function OPTIONS() {
       "Access-Control-Allow-Origin": FRONT_ORIGIN,
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Allow-Credentials": "true",
     },
   });
 }
@@ -35,6 +37,14 @@ const BodySchema = z.object({
   sessionId: z.string().trim().min(8).max(128).optional(),
   chatRoomId: z.string().trim().min(8).max(128).optional(),
   language: z.string().trim().min(2).max(50).optional(),
+  seedMessages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "chatbot"]),
+        content: z.string().trim().min(1).max(4000),
+      })
+    )
+    .default([]),
 });
 
 type Attachment = {
@@ -98,6 +108,17 @@ async function parseRequestBody(req: Request): Promise<{
       language: formData.get("language")
         ? String(formData.get("language"))
         : undefined,
+      seedMessages: (() => {
+        const raw = formData.get("seedMessages");
+        if (!raw || typeof raw !== "string") return [];
+
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      })(),
     };
 
     const parsed = BodySchema.safeParse(rawBody);
@@ -332,6 +353,15 @@ export async function GET(req: Request) {
         title: true,
         createdAt: true,
         updatedAt: true,
+        messages: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            sender: true,
+            content: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
@@ -343,6 +373,10 @@ export async function GET(req: Request) {
           ...room,
           createdAt: room.createdAt.toISOString(),
           updatedAt: room.updatedAt.toISOString(),
+          recentMessages: room.messages.map((message) => ({
+            ...message,
+            createdAt: message.createdAt.toISOString(),
+          })),
         })),
       })
     );
@@ -362,7 +396,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { message, chatRoomId, sessionId, language } = parsed.data;
+    const { message, chatRoomId, sessionId, language, seedMessages } = parsed.data;
 
     const authed = await getUserFromRequest(req);
     const isMember = authed?.role === "STUDENT";
@@ -405,7 +439,14 @@ export async function POST(req: Request) {
 
     const sessionKey = session.sessionKey ?? session.id;
 
-    let room = null;
+    let room: {
+      id: string;
+      sessionId: string;
+      userId: string | null;
+      title: string;
+      createdAt: Date;
+      updatedAt: Date;
+    } | null = null;
 
     if (chatRoomId) {
       room = await db.chatRoom.findFirst({
@@ -433,6 +474,17 @@ export async function POST(req: Request) {
           title: makeRoomTitle(message),
         },
       });
+
+      if (room && seedMessages.length > 0) {
+        const roomId = room.id;
+        await db.chatMessage.createMany({
+          data: seedMessages.map((seed) => ({
+            chatRoomId: roomId,
+            sender: seed.role === "chatbot" ? "AI" : "USER",
+            content: seed.content,
+          })),
+        });
+      }
     }
 
     await db.chatMessage.create({

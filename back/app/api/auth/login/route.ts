@@ -7,7 +7,7 @@ import {
   hashRefreshToken,
   refreshExpiresAt,
 } from "@/lib/refresh";
-import { setAuthCookies } from "@/lib/cookies"; 
+import { setAuthCookies } from "@/lib/cookies";
 
 const FRONT_ORIGIN = "http://localhost:5173";
 
@@ -69,18 +69,23 @@ export async function POST(req: Request) {
     const password = typeof body?.password === "string" ? body.password : "";
 
     if (!email || !password) {
-      return withCors(json(false, "이메일과 비밀번호를 입력해주세요.", 400));
+      return withCors(
+        json(false, "이메일과 비밀번호를 입력해 주세요.", 400)
+      );
     }
     if (!isEmailLike(email)) {
       return withCors(json(false, "이메일 형식이 올바르지 않습니다.", 400));
     }
 
-    // 1) 유저 조회
     const user = await db.user.findUnique({
       where: { email },
       select: {
         id: true,
         email: true,
+        name: true,
+        college: true,
+        department: true,
+        major: true,
         role: true,
         passwordHash: true,
         studentId: true,
@@ -88,23 +93,30 @@ export async function POST(req: Request) {
     });
 
     if (!user) {
-      return withCors(json(false, "이메일 또는 비밀번호가 올바르지 않습니다.", 401));
+      return withCors(
+        json(false, "이메일 또는 비밀번호가 올바르지 않습니다.", 401)
+      );
     }
 
-    // 2) 비밀번호 검증
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) {
-      return withCors(json(false, "이메일 또는 비밀번호가 올바르지 않습니다.", 401));
+      return withCors(
+        json(false, "이메일 또는 비밀번호가 올바르지 않습니다.", 401)
+      );
     }
 
-    // 3) access token 발급
-    const accessToken = await signAccessToken({
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    });
+    const accessToken =
+      user.role === "GUEST"
+        ? await signAccessToken({
+            sub: user.id,
+            role: "GUEST",
+          })
+        : await signAccessToken({
+            sub: user.id,
+            email: user.email,
+            role: user.role,
+          });
 
-    // 4) refresh token 발급/저장
     const refreshPlain = newRefreshTokenPlain();
     const refreshHash = await hashRefreshToken(refreshPlain);
 
@@ -117,15 +129,18 @@ export async function POST(req: Request) {
       select: { id: true },
     });
 
-    // 응답 생성
     const res = NextResponse.json(
       {
         ok: true,
         message: "로그인 성공",
-        accessToken, // (선택) 개발 편의용. 운영에서는 빼도 됨
+        accessToken,
         user: {
           id: user.id,
           email: user.email,
+          name: user.name,
+          college: user.college,
+          department: user.department,
+          major: user.major,
           role: user.role,
           studentId: user.studentId,
         },
@@ -133,7 +148,6 @@ export async function POST(req: Request) {
       { status: 200 }
     );
 
-    // access_token + refresh_token 둘 다 쿠키로 세팅
     setAuthCookies(res, accessToken, refreshPlain);
 
     return withCors(res);

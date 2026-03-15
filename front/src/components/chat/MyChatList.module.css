@@ -1,10 +1,19 @@
 .panel {
-  width: 220px;
+  width: 100%;
   background: var(--dcu-white);
   border-radius: 20px;
   position: relative;
   padding: 0 8px;
   box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
 }
 
 .panel ul {
@@ -31,12 +40,12 @@
   background: var(--hover-color);
 }
 
-.panel li .item {
+.active {
   background: var(--hover-color);
   position: relative;
 }
 
-.panel li .item::before {
+.active::before {
   content: "";
   position: absolute;
   left: -8px;
@@ -45,4 +54,9 @@
   width: 3px;
   background: var(--dcu-blue);
   border-radius: 2px;
+}
+
+.empty {
+  padding: 8px 10px;
+  color: #6b7280;
 }
