@@ -9,6 +9,7 @@
 
 .card {
   width: 700px;
+  max-width: calc(100vw - 32px);
   background-color: var(--dcu-blue);
   border-radius: 30px;
   padding: 60px;
@@ -29,6 +30,12 @@
 
 .logoArea h1 {
   font-size: 36px;
+}
+
+.subtitle {
+  margin: 0 0 28px;
+  font-size: 18px;
+  opacity: 0.9;
 }
 
 .formGroup {
@@ -52,6 +59,26 @@
   outline: none;
 }
 
+.emailField {
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  background-color: var(--dcu-white);
+  overflow: hidden;
+}
+
+.emailField input {
+  flex: 1;
+  border-radius: 0;
+}
+
+.emailSuffix {
+  padding: 0 16px;
+  color: #4b5563;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
 .errorText {
   margin-top: 8px;
   font-size: 13px;
@@ -72,4 +99,50 @@
 
 .loginBtn:hover {
   background-color: var(--button-hover);
+}
+
+.signupLink {
+  display: inline-block;
+  margin-top: 18px;
+  color: var(--dcu-white);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 32px 20px;
+  }
+
+  .logoArea {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .logo {
+    width: 100px;
+  }
+
+  .logoArea h1 {
+    font-size: 24px;
+    margin: 0;
+  }
+
+  .subtitle {
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+
+  .formGroup {
+    margin-bottom: 18px;
+  }
+
+  .formGroup label {
+    font-size: 16px;
+  }
+
+  .formGroup input,
+  .loginBtn,
+  .emailSuffix {
+    font-size: 16px;
+  }
 }

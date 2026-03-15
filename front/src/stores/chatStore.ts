@@ -41,6 +41,7 @@ interface ChatState {
   migrateGuestChats: () => Promise<void>;
   fetchStudentChats: () => Promise<void>;
   deleteChat: (id: string) => Promise<void>;
+  clearAllChats: () => Promise<void>;
 }
 
 function generateTitle(text: string) {
@@ -127,7 +128,7 @@ export const useChatStore = create<ChatState>()(
       syncChatRoomId: (tempId, realId) =>
         set((state) => ({
           chatRooms: state.chatRooms.map((room) =>
-            room.id === tempId ? { ...room, id: realId } : room
+            room.id === tempId ? { ...room, id: realId, isSynced: true } : room
           ),
           activeChatId:
             state.activeChatId === tempId ? realId : state.activeChatId,
@@ -144,6 +145,7 @@ export const useChatStore = create<ChatState>()(
             title: generateTitle(content),
             createdAt: Date.now(),
             updatedAt: Date.now(),
+            isSynced: false,
             messages: [
               {
                 id: crypto.randomUUID(),
@@ -216,6 +218,7 @@ export const useChatStore = create<ChatState>()(
           title: generateTitle(displayFaqQuestion(question)),
           createdAt: Date.now(),
           updatedAt: Date.now(),
+          isSynced: false,
           messages: [
             {
               id: crypto.randomUUID(),
@@ -280,7 +283,16 @@ export const useChatStore = create<ChatState>()(
             throw new Error("마이그레이션 실패");
           }
 
-          set({ chatRooms: [] });
+          const data = await res.json().catch(() => null);
+          if (!data?.ok) {
+            throw new Error("게스트 채팅 마이그레이션 응답이 올바르지 않습니다.");
+          }
+
+          set({
+            chatRooms: [],
+            activeChatId: null,
+            viewMode: "all",
+          });
         } catch (err) {
           console.error("Guest → DB 마이그레이션 실패:", err);
         }
@@ -308,6 +320,7 @@ export const useChatStore = create<ChatState>()(
           const normalized: ChatRoom[] = rooms.map((room: any) => ({
             id: room.id,
             title: room.title,
+            isSynced: true,
             createdAt:
               typeof room.createdAt === "string"
                 ? new Date(room.createdAt).getTime()
@@ -378,6 +391,40 @@ export const useChatStore = create<ChatState>()(
             activeChatId === id ? null : activeChatId,
           viewMode:
             activeChatId === id ? "all" : get().viewMode,
+        });
+      },
+
+      clearAllChats: async () => {
+        const { chatRooms } = get();
+        const { isLoggedIn, accessToken } = useUserStore.getState();
+
+        if (chatRooms.length === 0) return;
+
+        if (isLoggedIn) {
+          try {
+            for (const room of chatRooms) {
+              const res = await fetch(`${BASE_URL}/api/chat/rooms/${room.id}`, {
+                method: "DELETE",
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                },
+                credentials: "include",
+              });
+
+              if (!res.ok) {
+                throw new Error("전체 채팅 삭제 실패");
+              }
+            }
+          } catch (err) {
+            console.error("전체 채팅 삭제 실패:", err);
+            return;
+          }
+        }
+
+        set({
+          chatRooms: [],
+          activeChatId: null,
+          viewMode: "all",
         });
       },
     }),

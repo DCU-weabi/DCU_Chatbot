@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-type UserRole = "guest" | "student";
+type UserRole = "guest" | "student" | "admin";
 
 interface UserState {
   isLoggedIn: boolean;

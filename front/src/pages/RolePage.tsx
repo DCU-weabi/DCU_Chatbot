@@ -20,7 +20,6 @@ export default function RolePage() {
   const handleStudent = () => {
     navigate("/login");
   };
-
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>

@@ -1,7 +1,26 @@
 import "dotenv/config";
 import { db } from "../lib/db";
+import bcrypt from "bcryptjs";
 
 async function main() {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+
+  if (adminEmail && adminPassword) {
+    await db.user.upsert({
+      where: { email: adminEmail },
+      update: {
+        role: "ADMIN",
+        passwordHash: await bcrypt.hash(adminPassword, 12),
+      },
+      create: {
+        email: adminEmail,
+        passwordHash: await bcrypt.hash(adminPassword, 12),
+        role: "ADMIN",
+      },
+    });
+  }
+
   const categories = [
     { name: "학사", order: 1 },
     { name: "수강신청", order: 2 },
@@ -153,4 +172,3 @@ main()
     await db.$disconnect();
     process.exit(1);
   });
-

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { useChatStore } from "@/stores/chatStore";
@@ -6,8 +6,16 @@ import { useTranslation } from "react-i18next";
 import styles from "./LoginPage.module.css";
 import { loginApi } from "@/lib/api";
 
+const EMAIL_DOMAIN = "@cu.ac.kr";
+
+function normalizeEmailLocalPart(value: string) {
+  return value.replace(/@cu\.ac\.kr$/i, "").replace(/\s/g, "");
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isStaffLogin = location.pathname === "/staff-login";
 
   const {
     migrateGuestChats,
@@ -18,13 +26,13 @@ export default function LoginPage() {
   const { login } = useUserStore();
   const { t } = useTranslation("auth");
 
-  const [email, setEmail] = useState("");
+  const [emailLocalPart, setEmailLocalPart] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleLogin = async () => {
-    if (!email.trim() || !password.trim()) {
+    if (!emailLocalPart.trim() || !password.trim()) {
       setError(t("required"));
       return;
     }
@@ -32,40 +40,35 @@ export default function LoginPage() {
     try {
       setLoading(true);
       setError(null);
-      //데모 계정 
-      // if (email === "admin" && password === "1234") {
-      //   login({
-      //     accessToken: "demo-token",
-      //     refreshToken: "demo-refresh",
-      //     userId: "admin",
-      //     role: "student",
-      //   });
 
-      //   await migrateGuestChats();
-      //   clearGuestLocal();
-      //   await fetchStudentChats();
-
-      //   navigate("/home");
-      //   return;
-      // }
-
+      const email = `${emailLocalPart.trim()}${EMAIL_DOMAIN}`;
       const data = await loginApi(email, password);
+      const userRole =
+        data.user.role === "ADMIN"
+          ? "admin"
+          : data.user.role === "STUDENT"
+            ? "student"
+            : "guest";
 
-      // refresh token은 백엔드에서 httpOnly cookie로만 관리
+      if (isStaffLogin && userRole !== "admin") {
+        setError(t("staffOnlyError"));
+        return;
+      }
+
       login({
         accessToken: data.accessToken,
         refreshToken: null,
         userId: data.user.id,
-        role: data.user.role === "STUDENT" ? "student" : "guest",
+        role: userRole,
       });
 
-      await migrateGuestChats();
+      if (data.user.role === "STUDENT") {
+        await migrateGuestChats();
+        clearGuestLocal();
+        await fetchStudentChats();
+      }
 
-      clearGuestLocal();
-
-      await fetchStudentChats();
-
-      navigate("/home");
+      navigate(data.user.role === "ADMIN" ? "/admin" : "/home");
     } catch (err) {
       console.error("로그인 오류:", err);
       const msg =
@@ -88,16 +91,23 @@ export default function LoginPage() {
           <h1>대구가톨릭대학교</h1>
         </div>
 
+        <p className={styles.subtitle}>
+          {isStaffLogin ? t("staffLogin") : t("login")}
+        </p>
+
         <div className={styles.formGroup}>
           <label>{t("email")}</label>
-          <input
-            placeholder={t("emailPlaceholder")}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleLogin();
-            }}
-          />
+          <div className={styles.emailField}>
+            <input
+              placeholder="이메일 아이디"
+              value={emailLocalPart}
+              onChange={(e) => setEmailLocalPart(normalizeEmailLocalPart(e.target.value))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleLogin();
+              }}
+            />
+            <span className={styles.emailSuffix}>{EMAIL_DOMAIN}</span>
+          </div>
         </div>
 
         <div className={styles.formGroup}>
@@ -122,6 +132,12 @@ export default function LoginPage() {
         >
           {loading ? t("loggingIn") : t("login")}
         </button>
+
+        {!isStaffLogin && (
+          <Link to="/signup" className={styles.signupLink}>
+            회원가입
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,16 @@
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 type ChatApiParams = {
- message: string;
+  message: string;
   language?: string;
   sessionId?: string;
   chatRoomId?: string;
   files?: File[];
   accessToken?: string;
+  seedMessages?: Array<{
+    role: "user" | "chatbot";
+    content: string;
+  }>;
 };
 
 export async function chatApi({
@@ -16,6 +20,7 @@ export async function chatApi({
   chatRoomId,
   files = [],
   accessToken,
+  seedMessages = [],
 }: ChatApiParams) {
   const formData = new FormData();
   formData.append("message", message);
@@ -30,6 +35,10 @@ export async function chatApi({
 
   if (chatRoomId) {
     formData.append("chatRoomId", chatRoomId);
+  }
+
+  if (seedMessages.length > 0) {
+    formData.append("seedMessages", JSON.stringify(seedMessages));
   }
 
   files.forEach((file) => {
@@ -168,4 +177,236 @@ export async function faqAnswerApi(params: { question: string; lang?: string }) 
   }
 
   return data;
+}
+
+export async function sendCodeApi(email: string) {
+  const res = await fetch(`${BASE_URL}/api/auth/send-code`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ email }),
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "인증 코드 발송에 실패했습니다.");
+  }
+
+  return data;
+}
+
+export async function verifyCodeApi(email: string, code: string) {
+  const res = await fetch(`${BASE_URL}/api/auth/verify-code`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify({ email, code }),
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "인증 코드 확인에 실패했습니다.");
+  }
+
+  return data;
+}
+
+export async function signupApi(params: {
+  name: string;
+  email: string;
+  college: string;
+  department: string;
+  major?: string;
+  password: string;
+  studentId?: string;
+}) {
+  const res = await fetch(`${BASE_URL}/api/auth/signup`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(params),
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "회원가입에 실패했습니다.");
+  }
+
+  return data;
+}
+
+async function adminRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  accessToken?: string | null
+): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...(options.headers ?? {}),
+    },
+    credentials: "include",
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "관리자 요청에 실패했습니다.");
+  }
+
+  return data as T;
+}
+
+export function getAdminOverviewApi(accessToken?: string | null) {
+  return adminRequest("/api/admin/overview", { method: "GET" }, accessToken);
+}
+
+export function getAdminUsersApi(accessToken?: string | null) {
+  return adminRequest("/api/admin/users", { method: "GET" }, accessToken);
+}
+
+export function updateAdminUserApi(
+  id: string,
+  body: {
+    name: string;
+    email: string;
+    studentId: string;
+    college?: string;
+    department?: string;
+    major?: string;
+    role: "GUEST" | "STUDENT" | "ADMIN";
+  },
+  accessToken?: string | null
+) {
+  return adminRequest(
+    `/api/admin/users/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    },
+    accessToken
+  );
+}
+
+export function deleteAdminUserApi(id: string, accessToken?: string | null) {
+  return adminRequest(
+    `/api/admin/users/${id}`,
+    {
+      method: "DELETE",
+    },
+    accessToken
+  );
+}
+
+export function getAdminChatsApi(accessToken?: string | null) {
+  return adminRequest("/api/admin/chats", { method: "GET" }, accessToken);
+}
+
+export function getAdminCategoriesApi(accessToken?: string | null) {
+  return adminRequest("/api/admin/categories", { method: "GET" }, accessToken);
+}
+
+export function createAdminCategoryApi(
+  body: { name: string; order: number },
+  accessToken?: string | null
+) {
+  return adminRequest(
+    "/api/admin/categories",
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+    accessToken
+  );
+}
+
+export function updateAdminCategoryApi(
+  id: string,
+  body: { name: string; order: number },
+  accessToken?: string | null
+) {
+  return adminRequest(
+    `/api/admin/categories/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    },
+    accessToken
+  );
+}
+
+export function deleteAdminCategoryApi(id: string, accessToken?: string | null) {
+  return adminRequest(
+    `/api/admin/categories/${id}`,
+    {
+      method: "DELETE",
+    },
+    accessToken
+  );
+}
+
+export function getAdminFaqsApi(accessToken?: string | null) {
+  return adminRequest("/api/admin/faqs", { method: "GET" }, accessToken);
+}
+
+export function createAdminFaqApi(
+  body: {
+    categoryId: string;
+    question: string;
+    answer: string;
+    order: number;
+    isActive: boolean;
+  },
+  accessToken?: string | null
+) {
+  return adminRequest(
+    "/api/admin/faqs",
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+    accessToken
+  );
+}
+
+export function updateAdminFaqApi(
+  id: string,
+  body: {
+    categoryId: string;
+    question: string;
+    answer: string;
+    order: number;
+    isActive: boolean;
+  },
+  accessToken?: string | null
+) {
+  return adminRequest(
+    `/api/admin/faqs/${id}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    },
+    accessToken
+  );
+}
+
+export function deleteAdminFaqApi(id: string, accessToken?: string | null) {
+  return adminRequest(
+    `/api/admin/faqs/${id}`,
+    {
+      method: "DELETE",
+    },
+    accessToken
+  );
 }

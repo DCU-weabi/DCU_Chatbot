@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
+import { db } from "@/lib/db";
+import { corsOptions, withCors } from "@/lib/cors";
 
 type VerifyCodeBody = {
   email?: unknown;
   code?: unknown;
 };
 
-function json(ok: boolean, message: string, status = 200, extra?: Record<string, unknown>) {
+function json(
+  ok: boolean,
+  message: string,
+  status = 200,
+  extra?: Record<string, unknown>
+) {
   return NextResponse.json({ ok, message, ...extra }, { status });
 }
 
@@ -19,72 +25,77 @@ async function readJson<T = unknown>(req: Request): Promise<T | null> {
   }
 }
 
-function isEmailLike(s: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+function isEmailLike(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+export async function OPTIONS() {
+  return corsOptions("POST, OPTIONS");
 }
 
 export async function POST(req: Request) {
   try {
-    // 만료된 인증 레코드 자동 청소
     await db.emailVerification.deleteMany({
       where: { expiresAt: { lt: new Date() } },
     });
 
-    // 바디 파싱 + 정규화
     const body = await readJson<VerifyCodeBody>(req);
     const email =
       typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    const code =
-      typeof body?.code === "string" ? body.code.trim() : "";
+    const code = typeof body?.code === "string" ? body.code.trim() : "";
 
-    if (!email || !code) return json(false, "email/code 필요", 400);
-    if (!isEmailLike(email)) return json(false, "이메일 형식이 올바르지 않습니다.", 400);
-
-    if (!/^\d{6}$/.test(code)) {
-      return json(false, "인증코드는 6자리 숫자입니다.", 400);
+    if (!email || !code) {
+      return withCors(json(false, "이메일과 인증 코드를 입력해 주세요.", 400), "POST, OPTIONS");
     }
 
-    // 인증 레코드 조회
+    if (!isEmailLike(email)) {
+      return withCors(json(false, "이메일 형식이 올바르지 않습니다.", 400), "POST, OPTIONS");
+    }
+
+    if (!/^\d{6}$/.test(code)) {
+      return withCors(json(false, "인증 코드는 6자리 숫자입니다.", 400), "POST, OPTIONS");
+    }
+
     const row = await db.emailVerification.findUnique({
       where: { email },
     });
 
     if (!row) {
-      return json(false, "인증 요청이 없습니다.", 404);
+      return withCors(json(false, "인증 요청을 먼저 진행해 주세요.", 404), "POST, OPTIONS");
     }
 
-    // 만료 체크
-    if (row.expiresAt && row.expiresAt.getTime() < Date.now()) {
+    if (row.expiresAt.getTime() < Date.now()) {
       await db.emailVerification.deleteMany({ where: { email } });
-      return json(false, "인증코드가 만료되었습니다.", 410);
+      return withCors(json(false, "인증 코드가 만료되었습니다.", 410), "POST, OPTIONS");
     }
 
-    // 시도 횟수 제한
     if (row.attempts >= 5) {
-      return json(false, "시도 횟수를 초과했습니다. 코드를 재발급하세요.", 429);
+      return withCors(
+        json(false, "인증 시도 횟수를 초과했습니다. 코드를 다시 받아 주세요.", 429),
+        "POST, OPTIONS"
+      );
     }
 
-    // 코드 검증
     const pepper = process.env.CODE_PEPPER || "";
     const ok = await bcrypt.compare(code + pepper, row.codeHash);
 
     if (!ok) {
-      // 실패 → attempts 증가
       const updated = await db.emailVerification.update({
         where: { email },
         data: { attempts: { increment: 1 } },
         select: { attempts: true },
       });
 
-      // 5회 시도 잠금
       if (updated.attempts >= 5) {
-        return json(false, "시도 횟수를 초과했습니다. 코드를 재발급하세요.", 429);
+        return withCors(
+          json(false, "인증 시도 횟수를 초과했습니다. 코드를 다시 받아 주세요.", 429),
+          "POST, OPTIONS"
+        );
       }
 
-      return json(false, "인증코드가 올바르지 않습니다.", 401);
+      return withCors(json(false, "인증 코드가 올바르지 않습니다.", 401), "POST, OPTIONS");
     }
 
-    // 성공 처리
     await db.emailVerification.update({
       where: { email },
       data: {
@@ -93,9 +104,9 @@ export async function POST(req: Request) {
       },
     });
 
-    return json(true, "인증 완료");
-  } catch (e) {
-    console.error("VERIFY-CODE ERROR:", e);
-    return json(false, "서버 오류", 500);
+    return withCors(json(true, "이메일 인증이 완료되었습니다."), "POST, OPTIONS");
+  } catch (error) {
+    console.error("VERIFY-CODE ERROR:", error);
+    return withCors(json(false, "서버 오류가 발생했습니다.", 500), "POST, OPTIONS");
   }
 }

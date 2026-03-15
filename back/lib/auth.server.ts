@@ -1,10 +1,11 @@
 import { verifyAccessToken } from "@/lib/jwt";
+import { bad } from "@/lib/http";
 import type { Role } from "@prisma/client";
 
 export type AuthedUser = {
   id: string;
   email?: string;
-  role: Extract<Role, "STUDENT" | "GUEST">;
+  role: Extract<Role, "STUDENT" | "GUEST" | "ADMIN">;
 };
 
 const ACCESS_COOKIE = "access_token";
@@ -13,7 +14,6 @@ function toAuthedRole(
   role: Role | undefined | null
 ): AuthedUser["role"] | null {
   if (!role) return null;
-  if (role === "ADMIN") return null;
   return role;
 }
 
@@ -71,4 +71,43 @@ export async function getUserFromRequest(
   } catch {
     return null;
   }
+}
+
+export async function requireUser(req: Request): Promise<
+  | { ok: true; user: AuthedUser }
+  | { ok: false; response: Response }
+> {
+  const user = await getUserFromRequest(req);
+
+  if (!user) {
+    return {
+      ok: false,
+      response: bad("인증이 필요합니다.", 401, "UNAUTHORIZED"),
+    };
+  }
+
+  return { ok: true, user };
+}
+
+export async function requireAdmin(req: Request): Promise<
+  | { ok: true; user: AuthedUser & { role: "ADMIN" } }
+  | { ok: false; response: Response }
+> {
+  const authed = await requireUser(req);
+
+  if (!authed.ok) {
+    return authed;
+  }
+
+  if (authed.user.role !== "ADMIN") {
+    return {
+      ok: false,
+      response: bad("관리자 권한이 필요합니다.", 403, "FORBIDDEN"),
+    };
+  }
+
+  return {
+    ok: true,
+    user: authed.user as AuthedUser & { role: "ADMIN" },
+  };
 }

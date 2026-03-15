@@ -19,4 +19,5 @@ export interface ChatRoom {
   messages: ChatMessage[];
   createdAt: number;
   updatedAt: number;
+  isSynced?: boolean;
 }

@@ -36,6 +36,10 @@ export async function POST() {
           select: {
             id: true,
             email: true,
+            name: true,
+            college: true,
+            department: true,
+            major: true,
             role: true,
             studentId: true,
           },
@@ -57,13 +61,11 @@ export async function POST() {
       );
     }
 
-    // 기존 refresh revoke
     await db.refreshToken.update({
       where: { id: tokenRow.id },
       data: { isRevoked: true },
     });
 
-    // 새 refresh 생성 + 저장
     const newPlain = newRefreshTokenPlain();
     const newHash = await hashRefreshToken(newPlain);
     const newExpiresAt = refreshExpiresAt(30);
@@ -76,21 +78,18 @@ export async function POST() {
       },
     });
 
-    // 새 access 발급
     const accessToken = await signAccessToken({
       sub: tokenRow.user.id,
       email: tokenRow.user.email,
       role: tokenRow.user.role,
     });
 
-    // 응답 생성
     const res = NextResponse.json({
       ok: true,
       message: "토큰 재발급 완료",
       user: tokenRow.user,
     });
 
-    // access / refresh 쿠키 교체
     const isProd = process.env.NODE_ENV === "production";
 
     res.cookies.set(ACCESS_COOKIE, accessToken, {
@@ -98,7 +97,6 @@ export async function POST() {
       secure: isProd,
       sameSite: "lax",
       path: "/",
-      // access 만료 시간은 signAccessToken 정책에 맞춰 조절 가능
     });
 
     res.cookies.set(REFRESH_COOKIE, newPlain, {
