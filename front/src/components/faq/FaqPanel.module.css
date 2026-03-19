@@ -5,6 +5,12 @@
   border-radius: 8px;
   padding: 12px;
   overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
 }
 
 .header {

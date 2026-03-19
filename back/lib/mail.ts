@@ -26,7 +26,6 @@ export async function sendVerificationEmail(to: string, code: string) {
   const isProduction = process.env.NODE_ENV === "production";
 
   if (!isProduction) {
-    console.log("EMAIL VERIFY CODE:", to, code);
     logger.info("EMAIL_VERIFICATION_DEV_MODE", { to, code });
     return;
   }

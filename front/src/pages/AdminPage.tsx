@@ -133,6 +133,20 @@ const EMPTY_USER_FORM = {
   role: "STUDENT" as AdminUser["role"],
 };
 
+function matchesChatSearch(chat: AdminChat, query: string) {
+  if (!query) return true;
+
+  const targets = [
+    chat.title,
+    chat.ownerEmail ?? "",
+    chat.ownerRole,
+    chat.guestSessionId ?? "",
+    ...chat.previewMessages.flatMap((message) => [message.sender, message.content]),
+  ];
+
+  return targets.some((value) => value.toLowerCase().includes(query));
+}
+
 export default function AdminPage() {
   const navigate = useNavigate();
   const { accessToken, userId, logout } = useUserStore();
@@ -148,10 +162,13 @@ export default function AdminPage() {
   const [categoryForm, setCategoryForm] = useState(EMPTY_CATEGORY_FORM);
   const [faqForm, setFaqForm] = useState(EMPTY_FAQ_FORM);
   const [userForm, setUserForm] = useState(EMPTY_USER_FORM);
+  const [chatSearch, setChatSearch] = useState("");
 
   const isEditingCategory = Boolean(categoryForm.id);
   const isEditingFaq = Boolean(faqForm.id);
   const isEditingUser = Boolean(userForm.id);
+  const normalizedChatSearch = chatSearch.trim().toLowerCase();
+  const filteredChats = chats.filter((chat) => matchesChatSearch(chat, normalizedChatSearch));
 
   function resetCategoryForm() {
     setCategoryForm(EMPTY_CATEGORY_FORM);
@@ -475,8 +492,8 @@ export default function AdminPage() {
           </article>
         </section>
 
-        <section className={styles.grid}>
-          <article className={`${styles.panel} ${styles.managementPanel}`}>
+        <section className={`${styles.grid} ${styles.managementGrid}`}>
+          <article className={`${styles.panel} ${styles.dashboardPanel} ${styles.managementPanel}`}>
             <div className={styles.panelHeader}>
               <h2>카테고리 관리</h2>
               <div className={styles.headerActions}>
@@ -547,7 +564,7 @@ export default function AdminPage() {
             </div>
           </article>
 
-          <article className={`${styles.panel} ${styles.managementPanel}`}>
+          <article className={`${styles.panel} ${styles.dashboardPanel} ${styles.managementPanel}`}>
             <div className={styles.panelHeader}>
               <h2>FAQ 관리</h2>
               <div className={styles.headerActions}>
@@ -614,7 +631,7 @@ export default function AdminPage() {
                 {isEditingFaq ? "FAQ 수정" : "FAQ 추가"}
               </button>
             </form>
-            <div className={styles.list}>
+            <div className={`${styles.list} ${styles.faqList}`}>
               {!loading && faqs.length === 0 && (
                 <div className={styles.emptyState}>등록된 FAQ가 없습니다.</div>
               )}
@@ -657,8 +674,8 @@ export default function AdminPage() {
           </article>
         </section>
 
-        <section className={styles.grid}>
-          <article className={styles.panel}>
+        <section className={`${styles.grid} ${styles.activityGrid}`}>
+          <article className={`${styles.panel} ${styles.dashboardPanel}`}>
             <div className={styles.panelHeader}>
               <h2>사용자 관리</h2>
               <div className={styles.headerActions}>
@@ -792,13 +809,22 @@ export default function AdminPage() {
             </div>
           </article>
 
-          <article className={styles.panel}>
+          <article className={`${styles.panel} ${styles.dashboardPanel}`}>
             <div className={styles.panelHeader}>
               <h2>최근 상담 내역</h2>
-              <span className={styles.muted}>최신 30개</span>
+              <div className={styles.chatTools}>
+                <span className={styles.muted}>최신 30개</span>
+                <input
+                  className={styles.searchInput}
+                  value={chatSearch}
+                  onChange={(event) => setChatSearch(event.target.value)}
+                  placeholder="상담 검색"
+                  type="search"
+                />
+              </div>
             </div>
             <div className={styles.chatList}>
-              {chats.map((chat) => (
+              {filteredChats.map((chat) => (
                 <div key={chat.id} className={styles.chatCard}>
                   <div className={styles.chatTop}>
                     <strong>{chat.title}</strong>
@@ -815,6 +841,9 @@ export default function AdminPage() {
                   ))}
                 </div>
               ))}
+              {!loading && chats.length > 0 && filteredChats.length === 0 && (
+                <div className={styles.emptyState}>검색 결과가 없습니다.</div>
+              )}
               {!loading && chats.length === 0 && (
                 <div className={styles.emptyState}>최근 상담 내역이 없습니다.</div>
               )}

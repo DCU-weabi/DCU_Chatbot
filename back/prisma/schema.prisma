@@ -110,7 +110,7 @@ model ChatMessage {
   id         String   @id @default(cuid())
   chatRoomId String
   sender     Sender
-  content    String
+  content    String   @db.LongText
   createdAt  DateTime @default(now())
 
   chatRoom ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)

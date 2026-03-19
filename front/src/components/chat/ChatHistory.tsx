@@ -10,6 +10,33 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+function getRoomTitle(chat: ChatRoom) {
+  const title = chat.title.trim();
+  if (title) return title;
+
+  const lastMessage = chat.messages[chat.messages.length - 1];
+  const content = lastMessage?.content?.trim();
+  if (content) return content;
+
+  const files = lastMessage?.files ?? [];
+  if (files.length === 1) return files[0].name;
+  if (files.length > 1) return `${files[0].name} 외 ${files.length - 1}개`;
+
+  return "새 채팅";
+}
+
+function getLastMessagePreview(chat: ChatRoom) {
+  const lastMessage = chat.messages[chat.messages.length - 1];
+  const content = lastMessage?.content?.trim();
+  if (content) return content;
+
+  const files = lastMessage?.files ?? [];
+  if (files.length === 1) return files[0].name;
+  if (files.length > 1) return `${files[0].name} 외 ${files.length - 1}개`;
+
+  return "";
+}
+
 export default function ChatHistory({ chats = [], onSelect }: Props) {
   const { deleteChat, clearAllChats } = useChatStore();
   const { t } = useTranslation("common");
@@ -34,8 +61,8 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
 
       <div className={styles.list}>
         {chats.map((chat) => {
-          const lastMessage =
-            chat.messages[chat.messages.length - 1]?.content ?? "";
+          const title = getRoomTitle(chat);
+          const lastMessage = getLastMessagePreview(chat);
 
           return (
             <Card
@@ -43,7 +70,7 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
               onClick={() => onSelect(chat.id)}
             >
               <div className={styles.headerRow}>
-                <h3 className={styles.title}>{chat.title}</h3>
+                <h3 className={styles.title}>{title}</h3>
 
                 <button
                   className={styles.deleteBtn}
@@ -51,7 +78,7 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
                     e.stopPropagation();
 
                     const confirmed = window.confirm(
-                      t("deleteConfirm", { title: chat.title })
+                      t("deleteConfirm", { title })
                     );
 
                     if (!confirmed) return;

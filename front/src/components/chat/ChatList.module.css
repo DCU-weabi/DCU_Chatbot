@@ -1,5 +1,6 @@
 .list {
   flex: 1;
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
 
@@ -18,14 +19,44 @@
   gap: 6px;
 }
 
+.fileAreaOnly {
+  margin-top: 0;
+}
+
+.userFileArea {
+  align-items: flex-end;
+}
+
+.chatbotFileArea {
+  align-items: flex-start;
+}
+
 .fileBox {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #f3f4f6;
-  padding: 6px 10px;
-  border-radius: 8px;
+  width: fit-content;
+  max-width: min(70vw, 360px);
+  padding: 10px 14px;
+  border-radius: 12px;
   font-size: 13px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.userFileBox {
+  background: var(--dcu-blue);
+  color: var(--dcu-white);
+}
+
+.userFileBox img {
+  filter: brightness(0) invert(1);
+}
+
+.chatbotFileBox {
+  background: #f3f4f6;
+  color: var(--dcu-blue);
+  border: 1px solid rgba(0, 72, 170, 0.16);
 }
 
 .image {
@@ -33,7 +64,14 @@
   max-height: 220px;
   border-radius: 10px;
   object-fit: cover;
-  margin-top: 6px;
+}
+
+.userImage {
+  border: 2px solid var(--dcu-blue);
+}
+
+.chatbotImage {
+  border: 1px solid rgba(0, 72, 170, 0.16);
 }
 
 .messageWrapper {

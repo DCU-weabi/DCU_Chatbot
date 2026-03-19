@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ChatRoom } from "@/types/chat";
 import { useUserStore } from "./userStore";
-import { faqAnswerApi } from "@/lib/api";
+import { authFetch, faqAnswerApi } from "@/lib/api";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -44,8 +44,14 @@ interface ChatState {
   clearAllChats: () => Promise<void>;
 }
 
-function generateTitle(text: string) {
+function generateTitle(text: string, files?: File[]) {
   const cleaned = text.replace(/\s+/g, " ").trim();
+
+  if (!cleaned) {
+    if (!files || files.length === 0) return "새 채팅";
+    if (files.length === 1) return files[0].name;
+    return `${files[0].name} 외 ${files.length - 1}개`;
+  }
 
   if (cleaned.includes("졸업")) return "졸업 학점 문의";
   if (cleaned.includes("기숙사")) return "기숙사 신청 문의";
@@ -142,7 +148,7 @@ export const useChatStore = create<ChatState>()(
 
           const newRoom: ChatRoom = {
             id: newId,
-            title: generateTitle(content),
+            title: generateTitle(content, files),
             createdAt: Date.now(),
             updatedAt: Date.now(),
             isSynced: false,
@@ -266,16 +272,12 @@ export const useChatStore = create<ChatState>()(
         const { chatRooms } = get();
         if (chatRooms.length === 0) return;
 
-        const { accessToken } = useUserStore.getState();
-
         try {
-          const res = await fetch(`${BASE_URL}/api/chat/migrate`, {
+          const res = await authFetch(`${BASE_URL}/api/chat/migrate`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${accessToken}`,
             },
-            credentials: "include",
             body: JSON.stringify({ chatRooms }),
           });
 
@@ -300,13 +302,8 @@ export const useChatStore = create<ChatState>()(
 
       fetchStudentChats: async () => {
         try {
-          const { accessToken } = useUserStore.getState();
-
-          const res = await fetch(`${BASE_URL}/api/chat`, {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-            credentials: "include",
+          const res = await authFetch(`${BASE_URL}/api/chat`, {
+            method: "GET",
           });
 
           if (!res.ok) {
@@ -362,16 +359,12 @@ export const useChatStore = create<ChatState>()(
 
       deleteChat: async (id: string) => {
         const { chatRooms, activeChatId } = get();
-        const { isLoggedIn, accessToken } = useUserStore.getState();
+        const { isLoggedIn } = useUserStore.getState();
 
         if (isLoggedIn) {
           try {
-            const res = await fetch(`${BASE_URL}/api/chat/rooms/${id}`, {
+            const res = await authFetch(`${BASE_URL}/api/chat/rooms/${id}`, {
               method: "DELETE",
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-              },
-              credentials: "include",
             });
 
             if (!res.ok) {
@@ -396,19 +389,15 @@ export const useChatStore = create<ChatState>()(
 
       clearAllChats: async () => {
         const { chatRooms } = get();
-        const { isLoggedIn, accessToken } = useUserStore.getState();
+        const { isLoggedIn } = useUserStore.getState();
 
         if (chatRooms.length === 0) return;
 
         if (isLoggedIn) {
           try {
             for (const room of chatRooms) {
-              const res = await fetch(`${BASE_URL}/api/chat/rooms/${room.id}`, {
+              const res = await authFetch(`${BASE_URL}/api/chat/rooms/${room.id}`, {
                 method: "DELETE",
-                headers: {
-                  Authorization: `Bearer ${accessToken}`,
-                },
-                credentials: "include",
               });
 
               if (!res.ok) {

@@ -1,11 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import ChatHeader from "./ChatHeader";
 import ChatList from "./ChatList";
 import ChatEmpty from "./ChatEmpty";
 import ChatInput from "./ChatInput";
 import type { ChatMessage } from "@/types/chat";
 import styles from "./ChatContainer.module.css";
-import { useTranslation } from "react-i18next";
 
 interface Props {
   messages: ChatMessage[];
@@ -20,12 +19,7 @@ export default function ChatContainer({
   onBack,
   isLoading = false,
 }: Props) {
-  const bottomRef = useRef<HTMLDivElement | null>(null);
   const { t } = useTranslation("common");
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
 
   return (
     <section className={styles.container}>
@@ -37,10 +31,7 @@ export default function ChatContainer({
         ) : messages.length === 0 ? (
           <ChatEmpty />
         ) : (
-          <>
-            <ChatList messages={messages} />
-            <div ref={bottomRef} />
-          </>
+          <ChatList messages={messages} />
         )}
       </div>
 

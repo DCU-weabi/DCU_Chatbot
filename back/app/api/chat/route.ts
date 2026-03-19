@@ -6,6 +6,7 @@ import { getUserFromRequest } from "@/lib/auth.server";
 
 const MAX_FILES = 5;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_MESSAGE_LENGTH = 20000;
 
 const FRONT_ORIGIN = "http://localhost:5173";
 
@@ -33,7 +34,7 @@ export async function OPTIONS() {
 }
 
 const BodySchema = z.object({
-  message: z.string().trim().min(1).max(2000),
+  message: z.string().trim().max(MAX_MESSAGE_LENGTH),
   sessionId: z.string().trim().min(8).max(128).optional(),
   chatRoomId: z.string().trim().min(8).max(128).optional(),
   language: z.string().trim().min(2).max(50).optional(),
@@ -41,7 +42,7 @@ const BodySchema = z.object({
     .array(
       z.object({
         role: z.enum(["user", "chatbot"]),
-        content: z.string().trim().min(1).max(4000),
+        content: z.string().trim().max(MAX_MESSAGE_LENGTH),
       })
     )
     .default([]),
@@ -181,8 +182,6 @@ async function callAI(
   language?: string,
   attachments: Attachment[] = []
 ): Promise<ChatAnswer> {
-  console.log("USE_FAKE_AI =", process.env.USE_FAKE_AI);
-  console.log("AI_SERVER_URL =", process.env.AI_SERVER_URL);
   if (process.env.USE_FAKE_AI === "1") {
     console.log("FAKE_AI branch entered");
     const fileInfo =
@@ -196,22 +195,27 @@ async function callAI(
     };
   }
 
+  /*
   const base = process.env.AI_SERVER_URL;
   if (!base) throw new Error("AI_SERVER_URL missing");
+  const normalizedBase = base.replace(/\/+$/, "");
+  const topK = Number(process.env.AI_SERVER_TOP_K || "5");
 
   const timeoutMs = Number(process.env.AI_SERVER_TIMEOUT_MS || "15000");
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
 
   try {
-    const r = await fetch(`${base}/analyze`, {
+    const query = attachments.length > 0
+      ? `${message}\n\n[attachments] ${attachments.map((file) => file.name).join(", ")}`
+      : message;
+
+    const r = await fetch(`${normalizedBase}/answer`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        message,
-        sessionId: sessionKey,
-        language,
-        attachments,
+        query,
+        top_k: Number.isFinite(topK) && topK > 0 ? topK : 5,
       }),
       signal: ctrl.signal,
     });
@@ -221,7 +225,15 @@ async function callAI(
       throw new Error(`AI server error: ${r.status} ${text}`);
     }
 
-    const data = (await r.json()) as Partial<ChatAnswer>;
+    const data = (await r.json()) as {
+      answer?: string;
+      sources?: Array<{
+        title?: string;
+        source_file?: string;
+        url?: string;
+        text_preview?: string;
+      }>;
+    };
     const answer = typeof data.answer === "string" ? data.answer : "";
 
     if (!answer) {
@@ -230,11 +242,20 @@ async function callAI(
 
     return {
       answer,
-      sources: Array.isArray(data.sources) ? data.sources : undefined,
+      sources: Array.isArray(data.sources)
+        ? data.sources.map((source) => ({
+            title: source.title || source.source_file || "source",
+            url: source.url,
+            snippet: source.text_preview,
+          }))
+        : undefined,
     };
   } finally {
     clearTimeout(t);
   }
+  */
+
+  throw new Error("Real AI integration is disabled for the demo build.");
 }
 
 export async function GET(req: Request) {
@@ -396,7 +417,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const { message, chatRoomId, sessionId, language, seedMessages } = parsed.data;
+    const message = parsed.data.message.trim();
+    const { chatRoomId, sessionId, language } = parsed.data;
+    const seedMessages = parsed.data.seedMessages.filter(
+      (seed) => seed.content.trim().length > 0
+    );
+
+    if (!message && attachments.length === 0) {
+      return withCors(
+        bad("메시지나 파일 중 하나는 필요합니다.", 400, "EMPTY_MESSAGE")
+      );
+    }
 
     const authed = await getUserFromRequest(req);
     const isMember = authed?.role === "STUDENT";
