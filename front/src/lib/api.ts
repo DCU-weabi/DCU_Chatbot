@@ -1,5 +1,39 @@
 const BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
+async function refreshAuthSession() {
+  const res = await fetch(`${BASE_URL}/api/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  return res.ok;
+}
+
+export async function authFetch(
+  input: string,
+  init: RequestInit = {},
+  allowRefresh = true
+) {
+  const response = await fetch(input, {
+    ...init,
+    credentials: "include",
+  });
+
+  if (response.status !== 401 || !allowRefresh) {
+    return response;
+  }
+
+  const refreshed = await refreshAuthSession();
+  if (!refreshed) {
+    return response;
+  }
+
+  return fetch(input, {
+    ...init,
+    credentials: "include",
+  });
+}
+
 type ChatApiParams = {
   message: string;
   language?: string;
@@ -19,7 +53,6 @@ export async function chatApi({
   sessionId,
   chatRoomId,
   files = [],
-  accessToken,
   seedMessages = [],
 }: ChatApiParams) {
   const formData = new FormData();
@@ -45,11 +78,8 @@ export async function chatApi({
     formData.append("files", file);
   });
 
-  const res = await fetch(`${BASE_URL}/api/chat`, {
+  const res = await authFetch(`${BASE_URL}/api/chat`, {
     method: "POST",
-    headers: {
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    },
     body: formData,
   });
 
@@ -95,9 +125,8 @@ export async function guestLoginApi() {
 }
 
 export async function getMeApi() {
-  const res = await fetch(`${BASE_URL}/api/auth/me`, {
+  const res = await authFetch(`${BASE_URL}/api/auth/me`, {
     method: "GET",
-    credentials: "include",
   });
 
   if (!res.ok) {
@@ -247,16 +276,14 @@ export async function signupApi(params: {
 async function adminRequest<T>(
   path: string,
   options: RequestInit = {},
-  accessToken?: string | null
+  _accessToken?: string | null
 ): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await authFetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(options.headers ?? {}),
     },
-    credentials: "include",
   });
 
   const data = await res.json().catch(() => null);

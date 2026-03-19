@@ -6,6 +6,21 @@ interface Props {
   onClick?: () => void;
 }
 
+function getRoomLabel(room: ReturnType<typeof useChatStore.getState>["chatRooms"][number]) {
+  const title = room.title.trim();
+  if (title) return title;
+
+  const lastMessage = room.messages[room.messages.length - 1];
+  const content = lastMessage?.content?.trim();
+  if (content) return content;
+
+  const files = lastMessage?.files ?? [];
+  if (files.length === 1) return files[0].name;
+  if (files.length > 1) return `${files[0].name} 외 ${files.length - 1}개`;
+
+  return "새 채팅";
+}
+
 export default function MyChatList({ onClick }: Props) {
   const { chatRooms, selectChat, activeChatId } = useChatStore();
   const { t } = useTranslation("sidebar");
@@ -29,7 +44,7 @@ export default function MyChatList({ onClick }: Props) {
               onClick?.();
             }}
           >
-            {room.title}
+            {getRoomLabel(room)}
           </li>
         ))}
       </ul>

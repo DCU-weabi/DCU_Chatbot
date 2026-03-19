@@ -4,6 +4,7 @@ import { ok, bad, serverError } from "@/lib/http";
 import { getUserFromRequest } from "@/lib/auth.server";
 
 const FRONT_ORIGIN = "http://localhost:5173";
+const MAX_MESSAGE_LENGTH = 20000;
 
 function withCors(response: Response) {
   response.headers.set("Access-Control-Allow-Origin", FRONT_ORIGIN);
@@ -35,7 +36,7 @@ const BodySchema = z.object({
         .array(
           z.object({
             role: z.enum(["user", "chatbot"]),
-            content: z.string().trim().min(1).max(4000),
+            content: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
           })
         )
         .default([]),

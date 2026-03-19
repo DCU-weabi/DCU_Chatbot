@@ -1,5 +1,6 @@
 .page {
   min-height: 100vh;
+  --admin-panel-height: clamp(640px, 68vh, 720px);
   color: #132238;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.92)),
@@ -8,7 +9,8 @@
 }
 
 .shell {
-  max-width: 1380px;
+  width: min(1680px, calc(100vw - 24px));
+  max-width: 1680px;
   margin: 0 auto;
   padding: 28px;
 }
@@ -88,7 +90,15 @@
 
 .grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: start;
+}
+
+.managementGrid {
+  grid-template-columns: minmax(320px, 0.84fr) minmax(440px, 1.16fr);
+}
+
+.activityGrid {
+  grid-template-columns: minmax(360px, 0.9fr) minmax(460px, 1.1fr);
 }
 
 .statCard,
@@ -147,11 +157,19 @@
 }
 
 .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   padding: 18px;
 }
 
+.dashboardPanel {
+  height: var(--admin-panel-height);
+  overflow: hidden;
+}
+
 .managementPanel {
-  display: block;
+  min-height: 0;
 }
 
 .panelHeader {
@@ -166,6 +184,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chatTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -198,10 +224,22 @@
 
 .form input:focus,
 .form select:focus,
-.form textarea:focus {
+.form textarea:focus,
+.searchInput:focus {
   outline: none;
   border-color: rgba(1, 64, 153, 0.42);
   box-shadow: 0 0 0 4px rgba(1, 64, 153, 0.08);
+}
+
+.searchInput {
+  width: min(240px, 100%);
+  padding: 10px 12px;
+  border-radius: 999px;
+  border: 1px solid #d7dfec;
+  background: rgba(255, 255, 255, 0.9);
+  color: #132238;
+  font: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .inlineFields {
@@ -219,14 +257,98 @@
 .checkbox {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid #dde5f0;
-  background: #f9fbfd;
-  color: #334155;
-  font-size: 12px;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(1, 64, 153, 0.12);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 253, 0.94)),
+    linear-gradient(180deg, rgba(1, 64, 153, 0.03), rgba(1, 64, 153, 0.01));
+  color: #24364d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 10px 20px rgba(15, 34, 64, 0.05);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease;
+}
+
+.checkbox:hover {
+  transform: translateY(-1px);
+  border-color: rgba(1, 64, 153, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 24px rgba(15, 34, 64, 0.08);
+}
+
+.checkbox:has(input:checked) {
+  border-color: rgba(1, 64, 153, 0.28);
+  background:
+    linear-gradient(135deg, rgba(1, 64, 153, 0.08), rgba(255, 203, 6, 0.14)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(244, 248, 253, 0.9));
+  color: #0f2b57;
+}
+
+.checkbox input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 50px;
+  height: 30px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 35, 66, 0.14);
+  background: linear-gradient(180deg, #dbe4ef 0%, #c9d6e6 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 34, 64, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.checkbox input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7fc 100%);
+  box-shadow:
+    0 4px 10px rgba(15, 34, 64, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.22s ease;
+}
+
+.checkbox input:checked {
+  border-color: rgba(1, 64, 153, 0.36);
+  background: linear-gradient(135deg, #014099 0%, #1a5fc1 70%, #ffcb06 170%);
+}
+
+.checkbox input:checked::before {
+  transform: translateX(20px);
+}
+
+.checkbox input:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(1, 64, 153, 0.14),
+    inset 0 2px 4px rgba(15, 34, 64, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
 }
 
 .list,
@@ -234,18 +356,30 @@
 .chatList,
 .userList {
   display: grid;
+  flex: 1 1 auto;
   gap: 8px;
   margin-top: 12px;
-  max-height: 500px;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
+.faqList {
+  min-height: 0;
+}
+
+.chatList {
+  min-height: 0;
+}
+
 .categoryList {
+  flex: 1 1 auto;
   margin-top: 18px;
   max-height: none;
-  overflow-y: visible;
+  overflow-y: auto;
 }
 
 .list::-webkit-scrollbar,
@@ -258,7 +392,9 @@
 .listRow,
 .listRowWide,
 .tableRow,
-.chatCard {
+.chatCard,
+.userCard {
+  min-width: 0;
   padding: 12px 14px;
   border-radius: 14px;
   background: linear-gradient(180deg, #fbfcfe 0%, #f6f9fc 100%);
@@ -286,6 +422,7 @@
   color: #64748b;
   line-height: 1.35;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .rowActions {
@@ -364,16 +501,20 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  align-items: flex-start;
 }
 
-.chatTop {
-  align-items: flex-start;
+.chatTop strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .chatTop span {
   flex-shrink: 0;
   font-size: 12px;
   color: #7b8798;
+  text-align: right;
 }
 
 .previewLine {
@@ -384,6 +525,7 @@
 }
 
 .previewLine span:first-child {
+  flex: 0 0 auto;
   color: #014099;
   font-weight: 700;
   text-transform: uppercase;
@@ -391,12 +533,13 @@
 }
 
 .previewLine span:last-child {
-  flex: 1;
-  text-align: right;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
   color: #475569;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .primaryButton,
@@ -501,10 +644,16 @@
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .managementGrid,
+  .activityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
   .shell {
+    width: auto;
     padding: 12px;
   }
 
@@ -527,7 +676,9 @@
   }
 
   .statsGrid,
-  .grid {
+  .grid,
+  .managementGrid,
+  .activityGrid {
     grid-template-columns: 1fr;
   }
 
@@ -536,17 +687,23 @@
     border-radius: 20px;
   }
 
+  .dashboardPanel {
+    height: auto;
+  }
+
   .heroActions,
   .rowActions,
   .headerActions,
-  .userMeta {
+  .userMeta,
+  .chatTools {
     width: 100%;
   }
 
   .heroActions button,
   .rowActions button,
   .primaryButton,
-  .secondaryButton {
+  .secondaryButton,
+  .searchInput {
     width: 100%;
   }
 

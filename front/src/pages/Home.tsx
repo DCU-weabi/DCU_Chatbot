@@ -23,7 +23,6 @@ function getGuestSessionId() {
 }
 
 export default function Home() {
-  console.log("HOME_COMPONENT_RENDERED");
   const { accessToken, isLoggedIn, role } = useUserStore();
   const isStudent = isLoggedIn && role === "student";
   const { i18n } = useTranslation();
@@ -48,7 +47,6 @@ export default function Home() {
     language?: string
   ) => {
     if (!text.trim() && (!files || files.length === 0)) return;
-    console.log("HOME_HANDLE_SEND_ENTERED", { text, files, language });
 
     const prevActiveChatId = useChatStore.getState().activeChatId;
     const seedMessages =
@@ -56,7 +54,7 @@ export default function Home() {
         ? activeRoom.messages.map((message) => ({
             role: message.role,
             content: message.content,
-          }))
+          })).filter((message) => message.content.trim().length > 0)
         : [];
 
     addMessage(text, "user", files);
@@ -64,7 +62,6 @@ export default function Home() {
     const nextActiveChatId = useChatStore.getState().activeChatId;
 
     try {
-      console.log("sending auth header =", accessToken ? `Bearer ${accessToken}` : "none");
       const data = await chatApi({
         message: text,
         language: language ?? i18n.language,
@@ -77,8 +74,6 @@ export default function Home() {
         seedMessages,
         files: files ?? [],
       });
-
-      console.log("CHAT_API_RESPONSE", data);
 
       if (activeRoom?.isSynced === false && nextActiveChatId && data?.chatRoomId) {
         syncChatRoomId(nextActiveChatId, data.chatRoomId);
@@ -95,8 +90,6 @@ export default function Home() {
         data?.response ??
         "응답 형식을 확인해주세요.";
 
-      console.log("accessToken =", accessToken);
-      console.log("is student request =", !!accessToken);
       addMessage(botReply, "chatbot");
     } catch (err) {
       console.error("AI 요청 실패", err);
