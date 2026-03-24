@@ -64,6 +64,69 @@ type ChatAnswer = {
   }>;
 };
 
+function normalizeFaqText(text: string) {
+  return text
+    .replace(/^\[DEMO\]\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+async function findFaqFallbackAnswer(message: string): Promise<ChatAnswer | null> {
+  const normalizedMessage = normalizeFaqText(message);
+  if (!normalizedMessage) return null;
+
+  const faqs = await db.faq.findMany({
+    where: { isActive: true },
+    orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+    select: {
+      question: true,
+      answer: true,
+      category: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+
+  const exact = faqs.find(
+    (faq) => normalizeFaqText(faq.question) === normalizedMessage
+  );
+
+  if (exact) {
+    return {
+      answer: exact.answer,
+      sources: [
+        {
+          title: exact.category?.name || "faq",
+          snippet: exact.question,
+        },
+      ],
+    };
+  }
+
+  const partial = faqs.find((faq) => {
+    const normalizedQuestion = normalizeFaqText(faq.question);
+    return (
+      normalizedQuestion.includes(normalizedMessage) ||
+      normalizedMessage.includes(normalizedQuestion)
+    );
+  });
+
+  if (!partial) return null;
+
+  return {
+    answer: partial.answer,
+    sources: [
+      {
+        title: partial.category?.name || "faq",
+        snippet: partial.question,
+      },
+    ],
+  };
+}
+
 function makeRoomTitle(firstMessage: string) {
   const s = firstMessage.replace(/\s+/g, " ").trim();
   return s.length > 30 ? `${s.slice(0, 30)}…` : s || "새 대화";
@@ -195,7 +258,6 @@ async function callAI(
     };
   }
 
-  /*
   const base = process.env.AI_SERVER_URL;
   if (!base) throw new Error("AI_SERVER_URL missing");
   const normalizedBase = base.replace(/\/+$/, "");
@@ -253,9 +315,6 @@ async function callAI(
   } finally {
     clearTimeout(t);
   }
-  */
-
-  throw new Error("Real AI integration is disabled for the demo build.");
 }
 
 export async function GET(req: Request) {
@@ -532,6 +591,42 @@ export async function POST(req: Request) {
       ai = await callAI(message, sessionKey, language, attachments);
     } catch (e) {
       console.error("CHAT_AI_CALL_ERROR", e);
+
+      const faqFallback = await findFaqFallbackAnswer(message);
+      if (faqFallback) {
+        const savedFaq = await db.chatMessage.create({
+          data: {
+            chatRoomId: room.id,
+            sender: "AI",
+            content: faqFallback.answer,
+          },
+        });
+
+        await db.chatRoom.update({
+          where: { id: room.id },
+          data: { updatedAt: new Date() },
+        });
+
+        return withCors(
+          ok({
+            ok: true,
+            mode: isMember ? "STUDENT" : "GUEST",
+            sessionId: isMember ? session.id : session.guestSessionId,
+            chatRoomId: room.id,
+            language: language ?? null,
+            answer: savedFaq.content,
+            createdAt: savedFaq.createdAt.toISOString(),
+            sources: faqFallback.sources ?? [],
+            attachments: attachments.map((f) => ({
+              name: f.name,
+              type: f.type,
+              size: f.size,
+            })),
+            aiFailed: true,
+            fallbackMode: "FAQ",
+          })
+        );
+      }
 
       const fallback = await db.chatMessage.create({
         data: {
