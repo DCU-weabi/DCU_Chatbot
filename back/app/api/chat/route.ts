@@ -1,5 +1,11 @@
 import { randomUUID } from "crypto";
 import { z } from "zod";
+import {
+  localizeCategory,
+  localizeFaq,
+  normalizeFaqLang,
+  normalizeFaqText,
+} from "@/lib/faq-localization";
 import { db } from "@/lib/db";
 import { ok, bad, serverError } from "@/lib/http";
 import { getUserFromRequest } from "@/lib/auth.server";
@@ -13,10 +19,7 @@ const FRONT_ORIGIN = "http://localhost:5173";
 function withCors(response: Response) {
   response.headers.set("Access-Control-Allow-Origin", FRONT_ORIGIN);
   response.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  response.headers.set(
-    "Access-Control-Allow-Headers",
-    "Content-Type, Authorization"
-  );
+  response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   response.headers.set("Access-Control-Allow-Credentials", "true");
   return response;
 }
@@ -43,7 +46,8 @@ const BodySchema = z.object({
       z.object({
         role: z.enum(["user", "chatbot"]),
         content: z.string().trim().max(MAX_MESSAGE_LENGTH),
-      })
+        link: z.string().trim().max(1000).nullable().optional(),
+      }),
     )
     .default([]),
 });
@@ -64,16 +68,111 @@ type ChatAnswer = {
   }>;
 };
 
-function normalizeFaqText(text: string) {
-  return text
-    .replace(/^\[DEMO\]\s*/i, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+type BodyParseResult =
+  | {
+      success: true;
+      data: z.infer<typeof BodySchema>;
+    }
+  | {
+      success: false;
+      error: {
+        flatten: () => {
+          formErrors: string[];
+          fieldErrors: Record<string, string[]>;
+        };
+      };
+    };
+
+function getPrimarySourceLink(answer: ChatAnswer | null | undefined) {
+  const url = answer?.sources?.find(
+    (source) => typeof source.url === "string" && source.url.trim().length > 0,
+  )?.url;
+
+  return typeof url === "string" ? url.trim() : null;
 }
 
-async function findFaqFallbackAnswer(message: string): Promise<ChatAnswer | null> {
+let aiServerUnavailableUntil = 0;
+
+function getAiServerRetryCooldownMs() {
+  const cooldownMs = Number(process.env.AI_SERVER_RETRY_COOLDOWN_MS || "30000");
+  return Number.isFinite(cooldownMs) && cooldownMs > 0 ? cooldownMs : 30000;
+}
+
+function getAiServerRetryDelayMs() {
+  const retryDelayMs = Number(process.env.AI_SERVER_RETRY_DELAY_MS || "300");
+  return Number.isFinite(retryDelayMs) && retryDelayMs >= 0 ? retryDelayMs : 300;
+}
+
+function getErrorCode(error: unknown): string | null {
+  const seen = new Set<unknown>();
+  const queue: unknown[] = [error];
+
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (!current || typeof current !== "object" || seen.has(current)) continue;
+
+    seen.add(current);
+
+    const maybeCode = (current as { code?: unknown }).code;
+    if (typeof maybeCode === "string" && maybeCode.length > 0) {
+      return maybeCode;
+    }
+
+    const cause = (current as { cause?: unknown }).cause;
+    if (cause) {
+      queue.push(cause);
+    }
+  }
+
+  return null;
+}
+
+const AI_SERVER_RETRYABLE_ERROR_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT"]);
+
+function isAiServerConnectionRefused(error: unknown) {
+  return getErrorCode(error) === "ECONNREFUSED";
+}
+
+function isAiServerRetryableNetworkError(error: unknown) {
+  const code = getErrorCode(error);
+  return typeof code === "string" && AI_SERVER_RETRYABLE_ERROR_CODES.has(code);
+}
+
+function describeAiServerNetworkError(error: unknown) {
+  const code = getErrorCode(error);
+
+  if (code === "ECONNREFUSED") return "connection refused";
+  if (code === "ECONNRESET") return "connection reset";
+  if (code === "ETIMEDOUT") return "timed out";
+  if (code) return `network error (${code})`;
+
+  return "network error";
+}
+
+function isAiServerTemporarilyUnavailable() {
+  return aiServerUnavailableUntil > Date.now();
+}
+
+function markAiServerUnavailable() {
+  aiServerUnavailableUntil = Date.now() + getAiServerRetryCooldownMs();
+}
+
+function wrapAiError(message: string, cause: unknown) {
+  const error = new Error(message) as Error & { cause?: unknown };
+  error.cause = cause;
+  return error;
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function findFaqFallbackAnswer(
+  message: string,
+  language?: string,
+): Promise<ChatAnswer | null> {
   const normalizedMessage = normalizeFaqText(message);
+  const normalizedLanguage = language ? normalizeFaqLang(language) : undefined;
   if (!normalizedMessage) return null;
 
   const faqs = await db.faq.findMany({
@@ -82,32 +181,64 @@ async function findFaqFallbackAnswer(message: string): Promise<ChatAnswer | null
     select: {
       question: true,
       answer: true,
+      link: true,
+      translations: {
+        where: normalizedLanguage
+          ? {
+              lang: normalizedLanguage,
+            }
+          : undefined,
+        select: {
+          lang: true,
+          question: true,
+          answer: true,
+        },
+      },
       category: {
         select: {
           name: true,
+          translations: {
+            where: normalizedLanguage
+              ? {
+                  lang: normalizedLanguage,
+                }
+              : undefined,
+            select: {
+              lang: true,
+              title: true,
+            },
+          },
         },
       },
     },
   });
 
-  const exact = faqs.find(
-    (faq) => normalizeFaqText(faq.question) === normalizedMessage
-  );
+  const exact = faqs.find((faq) => {
+    const localized = localizeFaq(faq, normalizedLanguage);
+    return normalizeFaqText(localized.question) === normalizedMessage;
+  });
 
   if (exact) {
+    const localizedFaq = localizeFaq(exact, normalizedLanguage);
+    const localizedCategory = exact.category
+      ? localizeCategory(exact.category, normalizedLanguage)
+      : null;
+
     return {
-      answer: exact.answer,
+      answer: localizedFaq.answer,
       sources: [
         {
-          title: exact.category?.name || "faq",
-          snippet: exact.question,
+          title: localizedCategory?.title || "faq",
+          url: exact.link ?? undefined,
+          snippet: localizedFaq.question,
         },
       ],
     };
   }
 
   const partial = faqs.find((faq) => {
-    const normalizedQuestion = normalizeFaqText(faq.question);
+    const localized = localizeFaq(faq, normalizedLanguage);
+    const normalizedQuestion = normalizeFaqText(localized.question);
     return (
       normalizedQuestion.includes(normalizedMessage) ||
       normalizedMessage.includes(normalizedQuestion)
@@ -116,12 +247,18 @@ async function findFaqFallbackAnswer(message: string): Promise<ChatAnswer | null
 
   if (!partial) return null;
 
+  const localizedFaq = localizeFaq(partial, normalizedLanguage);
+  const localizedCategory = partial.category
+    ? localizeCategory(partial.category, normalizedLanguage)
+    : null;
+
   return {
-    answer: partial.answer,
+    answer: localizedFaq.answer,
     sources: [
       {
-        title: partial.category?.name || "faq",
-        snippet: partial.question,
+        title: localizedCategory?.title || "faq",
+        url: partial.link ?? undefined,
+        snippet: localizedFaq.question,
       },
     ],
   };
@@ -145,15 +282,7 @@ async function fileToAttachment(file: File): Promise<Attachment> {
 }
 
 async function parseRequestBody(req: Request): Promise<{
-  parsed:
-  | {
-    success: true;
-    data: z.infer<typeof BodySchema>;
-  }
-  | {
-    success: false;
-    error: ReturnType<(typeof BodySchema)["safeParse"]>["error"];
-  };
+  parsed: BodyParseResult;
   attachments: Attachment[];
 }> {
   const contentType = req.headers.get("content-type") || "";
@@ -163,15 +292,9 @@ async function parseRequestBody(req: Request): Promise<{
 
     const rawBody = {
       message: String(formData.get("message") ?? ""),
-      sessionId: formData.get("sessionId")
-        ? String(formData.get("sessionId"))
-        : undefined,
-      chatRoomId: formData.get("chatRoomId")
-        ? String(formData.get("chatRoomId"))
-        : undefined,
-      language: formData.get("language")
-        ? String(formData.get("language"))
-        : undefined,
+      sessionId: formData.get("sessionId") ? String(formData.get("sessionId")) : undefined,
+      chatRoomId: formData.get("chatRoomId") ? String(formData.get("chatRoomId")) : undefined,
+      language: formData.get("language") ? String(formData.get("language")) : undefined,
       seedMessages: (() => {
         const raw = formData.get("seedMessages");
         if (!raw || typeof raw !== "string") return [];
@@ -200,7 +323,7 @@ async function parseRequestBody(req: Request): Promise<{
               formErrors: [`파일은 최대 ${MAX_FILES}개까지 업로드할 수 있습니다.`],
               fieldErrors: { files: [`최대 ${MAX_FILES}개`] },
             }),
-          } as any,
+          },
         },
         attachments: [],
       };
@@ -218,7 +341,7 @@ async function parseRequestBody(req: Request): Promise<{
                 ],
                 fieldErrors: { files: [`${file.name} 용량 초과`] },
               }),
-            } as any,
+            },
           },
           attachments: [],
         };
@@ -243,14 +366,12 @@ async function callAI(
   message: string,
   sessionKey: string,
   language?: string,
-  attachments: Attachment[] = []
+  attachments: Attachment[] = [],
 ): Promise<ChatAnswer> {
   if (process.env.USE_FAKE_AI === "1") {
     console.log("FAKE_AI branch entered");
     const fileInfo =
-      attachments.length > 0
-        ? ` / files=${attachments.map((f) => f.name).join(", ")}`
-        : "";
+      attachments.length > 0 ? ` / files=${attachments.map((f) => f.name).join(", ")}` : "";
 
     return {
       answer: `FAKE_AI(${sessionKey.slice(0, 8)})[${language ?? "unknown"}]: ${message}${fileInfo}`,
@@ -258,63 +379,100 @@ async function callAI(
     };
   }
 
+  return {
+    answer: "AI server connection is disabled. Turn on USE_FAKE_AI=1 to use fake responses.",
+    sources: [{ title: "fake-source", snippet: "ai connection disabled" }],
+  };
+}
+
+async function callLiveAI(message: string): Promise<ChatAnswer> {
   const base = process.env.AI_SERVER_URL;
   if (!base) throw new Error("AI_SERVER_URL missing");
+
+  if (isAiServerTemporarilyUnavailable()) {
+    throw new Error("AI server is temporarily unavailable");
+  }
+
   const normalizedBase = base.replace(/\/+$/, "");
   const topK = Number(process.env.AI_SERVER_TOP_K || "5");
-
   const timeoutMs = Number(process.env.AI_SERVER_TIMEOUT_MS || "15000");
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  const retryDelayMs = getAiServerRetryDelayMs();
 
-  try {
-    const query = attachments.length > 0
-      ? `${message}\n\n[attachments] ${attachments.map((file) => file.name).join(", ")}`
-      : message;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
 
-    const r = await fetch(`${normalizedBase}/answer`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        query,
-        top_k: Number.isFinite(topK) && topK > 0 ? topK : 5,
-      }),
-      signal: ctrl.signal,
-    });
+    try {
+      const response = await fetch(`${normalizedBase}/answer`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          query: message,
+          top_k: Number.isFinite(topK) && topK > 0 ? topK : 5,
+          answer_language: "auto",
+        }),
+        signal: ctrl.signal,
+      });
 
-    if (!r.ok) {
-      const text = await r.text().catch(() => "");
-      throw new Error(`AI server error: ${r.status} ${text}`);
+      if (!response.ok) {
+        const text = await response.text().catch(() => "");
+        throw new Error(`AI server error: ${response.status} ${text}`);
+      }
+
+      const data = (await response.json()) as {
+        answer?: string;
+        sources?: Array<{
+          title?: string;
+          source_file?: string;
+          url?: string;
+          text_preview?: string;
+        }>;
+      };
+      const answer = typeof data.answer === "string" ? data.answer.trim() : "";
+
+      if (!answer) {
+        throw new Error("AI response missing `answer`");
+      }
+
+      return {
+        answer,
+        sources: Array.isArray(data.sources)
+          ? data.sources.map((source) => ({
+              title: source.title || source.source_file || source.url || "source",
+              url: source.url,
+              snippet: source.text_preview,
+            }))
+          : undefined,
+      };
+    } catch (error) {
+      const shouldRetry = attempt === 0 && isAiServerRetryableNetworkError(error);
+
+      if (shouldRetry) {
+        if (retryDelayMs > 0) {
+          await sleep(retryDelayMs);
+        }
+        continue;
+      }
+
+      if (isAiServerRetryableNetworkError(error)) {
+        markAiServerUnavailable();
+        throw wrapAiError(
+          `AI server ${describeAiServerNetworkError(error)} at ${normalizedBase}/answer`,
+          error,
+        );
+      }
+
+      if (error instanceof DOMException && error.name === "AbortError") {
+        throw wrapAiError(`AI server request timed out after ${timeoutMs}ms`, error);
+      }
+
+      throw error;
+    } finally {
+      clearTimeout(t);
     }
-
-    const data = (await r.json()) as {
-      answer?: string;
-      sources?: Array<{
-        title?: string;
-        source_file?: string;
-        url?: string;
-        text_preview?: string;
-      }>;
-    };
-    const answer = typeof data.answer === "string" ? data.answer : "";
-
-    if (!answer) {
-      throw new Error("AI response missing `answer`");
-    }
-
-    return {
-      answer,
-      sources: Array.isArray(data.sources)
-        ? data.sources.map((source) => ({
-            title: source.title || source.source_file || "source",
-            url: source.url,
-            snippet: source.text_preview,
-          }))
-        : undefined,
-    };
-  } finally {
-    clearTimeout(t);
   }
+
+  throw new Error("AI server request failed after retry");
 }
 
 export async function GET(req: Request) {
@@ -340,14 +498,12 @@ export async function GET(req: Request) {
             ok: true,
             mode: "STUDENT",
             rooms: [],
-          })
+          }),
         );
       }
     } else {
       if (!sessionId) {
-        return withCors(
-          bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED")
-        );
+        return withCors(bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED"));
       }
 
       session = await db.chatSession.findUnique({
@@ -360,7 +516,7 @@ export async function GET(req: Request) {
             ok: true,
             mode: "GUEST",
             rooms: [],
-          })
+          }),
         );
       }
     }
@@ -384,11 +540,7 @@ export async function GET(req: Request) {
 
       if (!room) {
         return withCors(
-          bad(
-            "채팅방을 찾을 수 없거나 접근 권한이 없습니다.",
-            404,
-            "ROOM_NOT_FOUND"
-          )
+          bad("채팅방을 찾을 수 없거나 접근 권한이 없습니다.", 404, "ROOM_NOT_FOUND"),
         );
       }
 
@@ -399,6 +551,7 @@ export async function GET(req: Request) {
           id: true,
           sender: true,
           content: true,
+          link: true,
           createdAt: true,
         },
       });
@@ -416,7 +569,7 @@ export async function GET(req: Request) {
             ...m,
             createdAt: m.createdAt.toISOString(),
           })),
-        })
+        }),
       );
     }
 
@@ -439,6 +592,7 @@ export async function GET(req: Request) {
             id: true,
             sender: true,
             content: true,
+            link: true,
             createdAt: true,
           },
         },
@@ -458,7 +612,7 @@ export async function GET(req: Request) {
             createdAt: message.createdAt.toISOString(),
           })),
         })),
-      })
+      }),
     );
   } catch (e) {
     console.error("CHAT_GET_API_ERROR", e);
@@ -471,21 +625,15 @@ export async function POST(req: Request) {
     const { parsed, attachments } = await parseRequestBody(req);
 
     if (!parsed.success) {
-      return withCors(
-        bad("요청 형식이 올바르지 않습니다.", 400, "BAD_BODY")
-      );
+      return withCors(bad("요청 형식이 올바르지 않습니다.", 400, "BAD_BODY"));
     }
 
     const message = parsed.data.message.trim();
     const { chatRoomId, sessionId, language } = parsed.data;
-    const seedMessages = parsed.data.seedMessages.filter(
-      (seed) => seed.content.trim().length > 0
-    );
+    const seedMessages = parsed.data.seedMessages.filter((seed) => seed.content.trim().length > 0);
 
     if (!message && attachments.length === 0) {
-      return withCors(
-        bad("메시지나 파일 중 하나는 필요합니다.", 400, "EMPTY_MESSAGE")
-      );
+      return withCors(bad("메시지나 파일 중 하나는 필요합니다.", 400, "EMPTY_MESSAGE"));
     }
 
     const authed = await getUserFromRequest(req);
@@ -497,35 +645,33 @@ export async function POST(req: Request) {
 
     const guestSessionId = !isMember ? sessionId : undefined;
     if (!isMember && !guestSessionId) {
-      return withCors(
-        bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED")
-      );
+      return withCors(bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED"));
     }
 
     const session = isMember
       ? await db.chatSession
-        .findFirst({
-          where: { userId: authed!.id },
-          orderBy: { updatedAt: "desc" },
-        })
-        .then(
-          async (s) =>
-            s ??
-            db.chatSession.create({
-              data: {
-                userId: authed!.id,
-                sessionKey: randomUUID(),
-              },
-            })
-        )
+          .findFirst({
+            where: { userId: authed!.id },
+            orderBy: { updatedAt: "desc" },
+          })
+          .then(
+            async (s) =>
+              s ??
+              db.chatSession.create({
+                data: {
+                  userId: authed!.id,
+                  sessionKey: randomUUID(),
+                },
+              }),
+          )
       : await db.chatSession.upsert({
-        where: { guestSessionId: guestSessionId! },
-        update: {},
-        create: {
-          guestSessionId: guestSessionId!,
-          sessionKey: guestSessionId!,
-        },
-      });
+          where: { guestSessionId: guestSessionId! },
+          update: {},
+          create: {
+            guestSessionId: guestSessionId!,
+            sessionKey: guestSessionId!,
+          },
+        });
 
     const sessionKey = session.sessionKey ?? session.id;
 
@@ -549,11 +695,7 @@ export async function POST(req: Request) {
 
       if (!room) {
         return withCors(
-          bad(
-            "채팅방을 찾을 수 없거나 접근 권한이 없습니다.",
-            404,
-            "ROOM_NOT_FOUND"
-          )
+          bad("채팅방을 찾을 수 없거나 접근 권한이 없습니다.", 404, "ROOM_NOT_FOUND"),
         );
       }
     } else {
@@ -572,6 +714,7 @@ export async function POST(req: Request) {
             chatRoomId: roomId,
             sender: seed.role === "chatbot" ? "AI" : "USER",
             content: seed.content,
+            link: seed.link?.trim() || null,
           })),
         });
       }
@@ -585,20 +728,34 @@ export async function POST(req: Request) {
       },
     });
 
+    const faqFallbackCandidate = await findFaqFallbackAnswer(message, language);
     let ai: ChatAnswer;
 
     try {
-      ai = await callAI(message, sessionKey, language, attachments);
+      ai =
+        faqFallbackCandidate ??
+        (process.env.USE_FAKE_AI === "1"
+          ? await callAI(message, sessionKey, language, attachments)
+          : await callLiveAI(message));
     } catch (e) {
-      console.error("CHAT_AI_CALL_ERROR", e);
+      const isUnavailable =
+        isAiServerRetryableNetworkError(e) ||
+        (e instanceof Error && e.message.includes("temporarily unavailable"));
 
-      const faqFallback = await findFaqFallbackAnswer(message);
+      if (isUnavailable) {
+        console.warn("CHAT_AI_UNAVAILABLE", e);
+      } else {
+        console.error("CHAT_AI_CALL_ERROR", e);
+      }
+
+      const faqFallback = faqFallbackCandidate ?? (await findFaqFallbackAnswer(message, language));
       if (faqFallback) {
         const savedFaq = await db.chatMessage.create({
           data: {
             chatRoomId: room.id,
             sender: "AI",
             content: faqFallback.answer,
+            link: getPrimarySourceLink(faqFallback),
           },
         });
 
@@ -615,6 +772,7 @@ export async function POST(req: Request) {
             chatRoomId: room.id,
             language: language ?? null,
             answer: savedFaq.content,
+            link: savedFaq.link,
             createdAt: savedFaq.createdAt.toISOString(),
             sources: faqFallback.sources ?? [],
             attachments: attachments.map((f) => ({
@@ -624,7 +782,7 @@ export async function POST(req: Request) {
             })),
             aiFailed: true,
             fallbackMode: "FAQ",
-          })
+          }),
         );
       }
 
@@ -632,8 +790,7 @@ export async function POST(req: Request) {
         data: {
           chatRoomId: room.id,
           sender: "AI",
-          content:
-            "죄송합니다. 답변 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+          content: "죄송합니다. 답변 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
         },
       });
 
@@ -658,7 +815,7 @@ export async function POST(req: Request) {
             size: f.size,
           })),
           aiFailed: true,
-        })
+        }),
       );
     }
 
@@ -667,6 +824,7 @@ export async function POST(req: Request) {
         chatRoomId: room.id,
         sender: "AI",
         content: ai.answer,
+        link: null,
       },
     });
 
@@ -683,6 +841,7 @@ export async function POST(req: Request) {
         chatRoomId: room.id,
         language: language ?? null,
         answer: saved.content,
+        link: saved.link,
         createdAt: saved.createdAt.toISOString(),
         sources: ai.sources ?? [],
         attachments: attachments.map((f) => ({
@@ -691,7 +850,7 @@ export async function POST(req: Request) {
           size: f.size,
         })),
         aiFailed: false,
-      })
+      }),
     );
   } catch (e) {
     console.error("CHAT_API_ERROR", e);

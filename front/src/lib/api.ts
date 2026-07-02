@@ -9,11 +9,7 @@ async function refreshAuthSession() {
   return res.ok;
 }
 
-export async function authFetch(
-  input: string,
-  init: RequestInit = {},
-  allowRefresh = true
-) {
+export async function authFetch(input: string, init: RequestInit = {}, allowRefresh = true) {
   const response = await fetch(input, {
     ...init,
     credentials: "include",
@@ -44,6 +40,7 @@ type ChatApiParams = {
   seedMessages?: Array<{
     role: "user" | "chatbot";
     content: string;
+    link?: string | null;
   }>;
 };
 
@@ -136,6 +133,29 @@ export async function getMeApi() {
   return res.json();
 }
 
+export async function updateMyPageMetricsApi(body: {
+  totalCredits?: number;
+  majorCredits?: number;
+  totalVolunteerHours?: number;
+  loveSharingVolunteerHours?: number;
+}) {
+  const res = await authFetch(`${BASE_URL}/api/auth/me`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message ?? "내 정보 수정에 실패했습니다.");
+  }
+
+  return data;
+}
+
 export async function logoutApi() {
   const res = await fetch(`${BASE_URL}/api/auth/logout`, {
     method: "POST",
@@ -149,8 +169,11 @@ export async function logoutApi() {
   return res.json();
 }
 
-export async function faqCategoriesApi() {
-  const res = await fetch(`${BASE_URL}/api/faq/categories`, {
+export async function faqCategoriesApi(params?: { lang?: string }) {
+  const url = new URL(`${BASE_URL}/api/faq/categories`);
+  if (params?.lang) url.searchParams.set("lang", params.lang);
+
+  const res = await fetch(url.toString(), {
     method: "GET",
     credentials: "include",
   });
@@ -166,12 +189,14 @@ export async function faqCategoriesApi() {
 
 export async function faqListApi(params: {
   category?: string;
+  categoryId?: string;
   lang?: string;
   limit?: number;
 }) {
   const url = new URL(`${BASE_URL}/api/faq`);
 
   if (params.category) url.searchParams.set("category", params.category);
+  if (params.categoryId) url.searchParams.set("categoryId", params.categoryId);
   if (params.lang) url.searchParams.set("lang", params.lang);
   if (typeof params.limit === "number") url.searchParams.set("limit", String(params.limit));
 
@@ -189,7 +214,7 @@ export async function faqListApi(params: {
   return data;
 }
 
-export async function faqAnswerApi(params: { question: string; lang?: string }) {
+export async function faqAnswerApi(params: { faqId?: string; question?: string; lang?: string }) {
   const res = await fetch(`${BASE_URL}/api/faq/answer`, {
     method: "POST",
     headers: {
@@ -276,8 +301,10 @@ export async function signupApi(params: {
 async function adminRequest<T>(
   path: string,
   options: RequestInit = {},
-  _accessToken?: string | null
+  accessToken?: string | null,
 ): Promise<T> {
+  void accessToken;
+
   const res = await authFetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
@@ -312,9 +339,13 @@ export function updateAdminUserApi(
     college?: string;
     department?: string;
     major?: string;
+    totalCredits?: number;
+    majorCredits?: number;
+    totalVolunteerHours?: number;
+    loveSharingVolunteerHours?: number;
     role: "GUEST" | "STUDENT" | "ADMIN";
   },
-  accessToken?: string | null
+  accessToken?: string | null,
 ) {
   return adminRequest(
     `/api/admin/users/${id}`,
@@ -322,7 +353,7 @@ export function updateAdminUserApi(
       method: "PATCH",
       body: JSON.stringify(body),
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -332,7 +363,7 @@ export function deleteAdminUserApi(id: string, accessToken?: string | null) {
     {
       method: "DELETE",
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -346,7 +377,7 @@ export function getAdminCategoriesApi(accessToken?: string | null) {
 
 export function createAdminCategoryApi(
   body: { name: string; order: number },
-  accessToken?: string | null
+  accessToken?: string | null,
 ) {
   return adminRequest(
     "/api/admin/categories",
@@ -354,14 +385,14 @@ export function createAdminCategoryApi(
       method: "POST",
       body: JSON.stringify(body),
     },
-    accessToken
+    accessToken,
   );
 }
 
 export function updateAdminCategoryApi(
   id: string,
   body: { name: string; order: number },
-  accessToken?: string | null
+  accessToken?: string | null,
 ) {
   return adminRequest(
     `/api/admin/categories/${id}`,
@@ -369,7 +400,7 @@ export function updateAdminCategoryApi(
       method: "PATCH",
       body: JSON.stringify(body),
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -379,7 +410,7 @@ export function deleteAdminCategoryApi(id: string, accessToken?: string | null) 
     {
       method: "DELETE",
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -392,10 +423,11 @@ export function createAdminFaqApi(
     categoryId: string;
     question: string;
     answer: string;
+    link?: string | null;
     order: number;
     isActive: boolean;
   },
-  accessToken?: string | null
+  accessToken?: string | null,
 ) {
   return adminRequest(
     "/api/admin/faqs",
@@ -403,7 +435,7 @@ export function createAdminFaqApi(
       method: "POST",
       body: JSON.stringify(body),
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -413,10 +445,11 @@ export function updateAdminFaqApi(
     categoryId: string;
     question: string;
     answer: string;
+    link?: string | null;
     order: number;
     isActive: boolean;
   },
-  accessToken?: string | null
+  accessToken?: string | null,
 ) {
   return adminRequest(
     `/api/admin/faqs/${id}`,
@@ -424,7 +457,7 @@ export function updateAdminFaqApi(
       method: "PATCH",
       body: JSON.stringify(body),
     },
-    accessToken
+    accessToken,
   );
 }
 
@@ -434,6 +467,6 @@ export function deleteAdminFaqApi(id: string, accessToken?: string | null) {
     {
       method: "DELETE",
     },
-    accessToken
+    accessToken,
   );
 }

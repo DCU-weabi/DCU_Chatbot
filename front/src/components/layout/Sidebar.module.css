@@ -98,7 +98,7 @@
   flex-direction: column;
   gap: 10px;
   border-top: 1px solid var(--dcu-profile);
-  padding-top: 12px;
+  padding-top: 14px;
 }
 
 .adminShortcut {
@@ -111,10 +111,32 @@
   cursor: pointer;
 }
 
-.userProfile{
-  padding-top: 12px;
+.profileShortcut {
+  padding: 10px 12px;
+  border: 1px solid rgba(1, 64, 153, 0.12);
+  border-radius: 10px;
+  background: #f8fbff;
+  color: var(--dcu-blue);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profileButton {
   width: 100%;
-  
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profileButton:disabled {
+  cursor: default;
+}
+
+.userProfile{
+  width: 100%;
 }
 
 .searchModal {

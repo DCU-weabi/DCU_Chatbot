@@ -1,5 +1,12 @@
 {
   "title": "FAQ",
-  "loading": "Loading",
-  "category": "Category"
+  "loading": "Loading...",
+  "category": "Category",
+  "hint": "Frequently asked questions",
+  "panelEmpty": "No FAQs have been added yet.",
+  "reload": "Reload",
+  "listDescription": "Select a question to show the answer in the chat window.",
+  "listEmpty": "There are no questions in this category.",
+  "categoryDescription": "Choose a category to browse related questions.",
+  "categoryEmpty": "No categories have been added yet."
 }

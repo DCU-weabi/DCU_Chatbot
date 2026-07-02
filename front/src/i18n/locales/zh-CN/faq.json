@@ -1,5 +1,12 @@
 {
   "title": "常见问题",
-  "loading": "加载中",
-  "category": "分类"
+  "loading": "加载中...",
+  "category": "分类",
+  "hint": "常见问题",
+  "panelEmpty": "暂无已注册的 FAQ。",
+  "reload": "重新加载",
+  "listDescription": "选择问题后，答案会显示在聊天窗口中。",
+  "listEmpty": "该分类下暂无已注册的问题。",
+  "categoryDescription": "选择分类后，可以查看相关问题。",
+  "categoryEmpty": "暂时还没有已注册的分类。"
 }

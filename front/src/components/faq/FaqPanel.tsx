@@ -1,56 +1,72 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { faqListApi } from "@/lib/api";
 import styles from "./FaqPanel.module.css";
 import { useChatStore } from "@/stores/chatStore";
 import type { FaqItemType } from "@/types/faq";
-import { useTranslation } from "react-i18next";
-import { faqListApi } from "@/lib/api";
 
-function splitDemoTag(question: string) {
-  const trimmed = question.trim();
-  if (trimmed.startsWith("[DEMO]")) {
-    return { isDemo: true, text: trimmed.replace(/^\[DEMO\]\s*/, "") };
-  }
-  return { isDemo: false, text: trimmed };
+type FaqListResponse = {
+  faqs?: Array<{
+    id: string;
+    question: string;
+  }>;
+};
+
+async function getFaqItems(language: string) {
+  const data = (await faqListApi({
+    lang: language,
+    limit: 10,
+  })) as FaqListResponse;
+
+  const faqs = Array.isArray(data?.faqs) ? data.faqs : [];
+
+  return faqs.map<FaqItemType>((faq) => ({
+    id: faq.id,
+    question: faq.question,
+    answer: "",
+  }));
 }
 
 export default function FaqPanel() {
   const { startFaqChat } = useChatStore();
-  const { i18n } = useTranslation();
-  const { t } = useTranslation("faq");
+  const { i18n, t } = useTranslation("faq");
   const [faqList, setFaqList] = useState<FaqItemType[]>([]);
   const [loading, setLoading] = useState(false);
 
-  async function fetchFaq() {
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadInitialFaq() {
       try {
         setLoading(true);
-        const data = await faqListApi({ lang: i18n.language, limit: 10 });
-        const faqs: any[] = Array.isArray(data?.faqs) ? data.faqs : [];
-
-        setFaqList(
-          faqs.map((f) => ({
-            id: f.id,
-            question: f.question,
-            answer: "",
-          }))
-        );
-
+        const nextFaqs = await getFaqItems(i18n.language);
+        if (!cancelled) {
+          setFaqList(nextFaqs);
+        }
       } catch (error) {
         console.error("FAQ load failed", error);
-        setFaqList([]);
+        if (!cancelled) {
+          setFaqList([]);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-  }
+    }
 
-  useEffect(() => {
-    fetchFaq();
+    void loadInitialFaq();
+
+    return () => {
+      cancelled = true;
+    };
   }, [i18n.language]);
 
   return (
     <aside className={styles.panel}>
       <div className={styles.header}>
         <h3 className={styles.title}>{t("title")}</h3>
-        <div className={styles.hint}>자주 묻는 질문</div>
+        <div className={styles.hint}>{t("hint")}</div>
       </div>
 
       {loading ? (
@@ -63,10 +79,23 @@ export default function FaqPanel() {
         <div className={styles.list}>
           {faqList.length === 0 ? (
             <div className={styles.empty}>
-              등록된 FAQ가 없습니다.
+              {t("panelEmpty")}
               <div>
-                <button className={styles.question} onClick={fetchFaq}>
-                  다시 불러오기
+                <button
+                  className={styles.question}
+                  onClick={async () => {
+                    try {
+                      setLoading(true);
+                      setFaqList(await getFaqItems(i18n.language));
+                    } catch (error) {
+                      console.error("FAQ load failed", error);
+                      setFaqList([]);
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  {t("reload")}
                 </button>
               </div>
             </div>
@@ -76,14 +105,9 @@ export default function FaqPanel() {
                 key={item.id}
                 type="button"
                 className={styles.question}
-                onClick={() => startFaqChat(item.question, i18n.language)}
+                onClick={() => startFaqChat(item.id, item.question, i18n.language)}
               >
-                {splitDemoTag(item.question).isDemo && (
-                  <span className={styles.badge}>DEMO</span>
-                )}
-                <span className={styles.qText}>
-                  {splitDemoTag(item.question).text}
-                </span>
+                <span className={styles.qText}>{item.question}</span>
               </button>
             ))
           )}

@@ -16,6 +16,10 @@ const UserSchema = z.object({
   college: z.string().trim().max(100).optional().or(z.literal("")),
   department: z.string().trim().max(100).optional().or(z.literal("")),
   major: z.string().trim().max(100).optional().or(z.literal("")),
+  totalCredits: z.coerce.number().int().min(0).optional(),
+  majorCredits: z.coerce.number().int().min(0).optional(),
+  totalVolunteerHours: z.coerce.number().int().min(0).optional(),
+  loveSharingVolunteerHours: z.coerce.number().int().min(0).optional(),
   role: z.nativeEnum(Role),
 });
 
@@ -55,6 +59,10 @@ export async function PATCH(
         college: toNullable(data.college),
         department: toNullable(data.department),
         major: toNullable(data.major),
+        totalCredits: data.totalCredits ?? null,
+        majorCredits: data.majorCredits ?? null,
+        totalVolunteerHours: data.totalVolunteerHours ?? null,
+        loveSharingVolunteerHours: data.loveSharingVolunteerHours ?? null,
         role: data.role,
       },
       select: {
@@ -65,6 +73,10 @@ export async function PATCH(
         college: true,
         department: true,
         major: true,
+        totalCredits: true,
+        majorCredits: true,
+        totalVolunteerHours: true,
+        loveSharingVolunteerHours: true,
         role: true,
         createdAt: true,
         _count: {
@@ -86,6 +98,10 @@ export async function PATCH(
           college: updated.college,
           department: updated.department,
           major: updated.major,
+          totalCredits: updated.totalCredits,
+          majorCredits: updated.majorCredits,
+          totalVolunteerHours: updated.totalVolunteerHours,
+          loveSharingVolunteerHours: updated.loveSharingVolunteerHours,
           role: updated.role,
           createdAt: updated.createdAt.toISOString(),
           chatRoomCount: updated._count.chatRooms,

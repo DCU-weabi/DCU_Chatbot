@@ -2,8 +2,9 @@ $ErrorActionPreference = "Stop"
 
 $answerUrl = "http://127.0.0.1:8000/answer"
 $body = @{
-  query = "수강신청 기간 알려줘"
-  top_k = 5
+  query = "test"
+  top_k = 8
+  answer_language = "auto"
 } | ConvertTo-Json
 
 Write-Host "Testing AI answer endpoint at $answerUrl ..."

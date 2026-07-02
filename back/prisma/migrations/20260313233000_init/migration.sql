@@ -2,6 +2,14 @@
 CREATE TABLE `User` (
     `id` VARCHAR(191) NOT NULL,
     `email` VARCHAR(191) NOT NULL,
+    `name` VARCHAR(191) NULL,
+    `college` VARCHAR(191) NULL,
+    `department` VARCHAR(191) NULL,
+    `major` VARCHAR(191) NULL,
+    `totalCredits` INTEGER NULL,
+    `majorCredits` INTEGER NULL,
+    `totalVolunteerHours` INTEGER NULL,
+    `loveSharingVolunteerHours` INTEGER NULL,
     `passwordHash` VARCHAR(191) NOT NULL,
     `studentId` VARCHAR(191) NULL,
     `role` ENUM('GUEST', 'STUDENT', 'ADMIN') NOT NULL DEFAULT 'GUEST',
@@ -77,7 +85,7 @@ CREATE TABLE `ChatMessage` (
     `id` VARCHAR(191) NOT NULL,
     `chatRoomId` VARCHAR(191) NOT NULL,
     `sender` ENUM('USER', 'AI') NOT NULL,
-    `content` VARCHAR(191) NOT NULL,
+    `content` LONGTEXT NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
 
     INDEX `ChatMessage_chatRoomId_createdAt_idx`(`chatRoomId`, `createdAt`),
@@ -101,8 +109,9 @@ CREATE TABLE `FaqCategory` (
 CREATE TABLE `Faq` (
     `id` VARCHAR(191) NOT NULL,
     `categoryId` VARCHAR(191) NOT NULL,
-    `question` VARCHAR(191) NOT NULL,
-    `answer` VARCHAR(191) NOT NULL,
+    `question` TEXT NOT NULL,
+    `answer` LONGTEXT NOT NULL,
+    `link` VARCHAR(1000) NULL,
     `isActive` BOOLEAN NOT NULL DEFAULT true,
     `order` INTEGER NOT NULL DEFAULT 0,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -111,6 +120,31 @@ CREATE TABLE `Faq` (
     INDEX `Faq_categoryId_order_idx`(`categoryId`, `order`),
     INDEX `Faq_isActive_idx`(`isActive`),
     PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FaqCategoryTranslation` (
+    `categoryId` VARCHAR(191) NOT NULL,
+    `lang` VARCHAR(16) NOT NULL,
+    `title` VARCHAR(255) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `FaqCategoryTranslation_lang_idx`(`lang`),
+    PRIMARY KEY (`categoryId`, `lang`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `FaqTranslation` (
+    `faqId` VARCHAR(191) NOT NULL,
+    `lang` VARCHAR(16) NOT NULL,
+    `question` TEXT NOT NULL,
+    `answer` LONGTEXT NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `FaqTranslation_lang_idx`(`lang`),
+    PRIMARY KEY (`faqId`, `lang`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
@@ -130,3 +164,9 @@ ALTER TABLE `ChatMessage` ADD CONSTRAINT `ChatMessage_chatRoomId_fkey` FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE `Faq` ADD CONSTRAINT `Faq_categoryId_fkey` FOREIGN KEY (`categoryId`) REFERENCES `FaqCategory`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FaqCategoryTranslation` ADD CONSTRAINT `FaqCategoryTranslation_categoryId_fkey` FOREIGN KEY (`categoryId`) REFERENCES `FaqCategory`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `FaqTranslation` ADD CONSTRAINT `FaqTranslation_faqId_fkey` FOREIGN KEY (`faqId`) REFERENCES `Faq`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;

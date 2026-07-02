@@ -34,32 +34,35 @@ export default function Home() {
     createNewChat,
     syncChatRoomId,
     addMessage,
+    updateMessage,
     viewMode,
   } = useChatStore();
 
-  const activeRoom = chatRooms.find(
-    (room) => room.id === activeChatId
-  );
+  const activeRoom = chatRooms.find((room) => room.id === activeChatId);
 
-  const handleSend = async (
-    text: string,
-    files?: File[],
-    language?: string
-  ) => {
+  const handleSend = async (text: string, files?: File[], language?: string) => {
     if (!text.trim() && (!files || files.length === 0)) return;
 
     const prevActiveChatId = useChatStore.getState().activeChatId;
     const seedMessages =
       activeRoom?.isSynced === false
-        ? activeRoom.messages.map((message) => ({
-            role: message.role,
-            content: message.content,
-          })).filter((message) => message.content.trim().length > 0)
+        ? activeRoom.messages
+            .filter((message) => !message.isPending)
+            .map((message) => ({
+              role: message.role,
+              content: message.content,
+              link: message.link ?? null,
+            }))
+            .filter((message) => message.content.trim().length > 0)
         : [];
 
     addMessage(text, "user", files);
 
     const nextActiveChatId = useChatStore.getState().activeChatId;
+    const pendingMessageId = addMessage("...", "chatbot");
+    if (nextActiveChatId && pendingMessageId) {
+      updateMessage(nextActiveChatId, pendingMessageId, { isPending: true });
+    }
 
     try {
       const data = await chatApi({
@@ -90,47 +93,57 @@ export default function Home() {
         data?.response ??
         "응답 형식을 확인해주세요.";
 
-      addMessage(botReply, "chatbot");
+      const botLink =
+        typeof data?.link === "string"
+          ? data.link
+          : null;
+
+      const responseRoomId =
+        data?.chatRoomId ??
+        useChatStore.getState().activeChatId ??
+        nextActiveChatId;
+
+      if (responseRoomId && pendingMessageId) {
+        updateMessage(responseRoomId, pendingMessageId, {
+          content: botReply,
+          link: botLink,
+          isPending: false,
+        });
+      } else {
+        addMessage(botReply, "chatbot", undefined, botLink);
+      }
     } catch (err) {
-      console.error("AI 요청 실패", err);
-      addMessage("오류가 발생했습니다.", "chatbot");
+      console.error("AI request failed", err);
+      const responseRoomId = useChatStore.getState().activeChatId ?? nextActiveChatId;
+
+      if (responseRoomId && pendingMessageId) {
+        updateMessage(responseRoomId, pendingMessageId, {
+          content: "오류가 발생했습니다.",
+          isPending: false,
+        });
+      } else {
+        addMessage("오류가 발생했습니다.", "chatbot");
+      }
     }
   };
 
   return (
-    <MainLayout
-      onNewChat={createNewChat}
-      totalCount={chatRooms.length}
-    >
+    <MainLayout onNewChat={createNewChat} totalCount={chatRooms.length}>
       <div className={styles.container}>
-        {viewMode === "all" && (
-          chatRooms.length > 0 ? (
-            <ChatHistory
-              chats={chatRooms}
-              onSelect={selectChat}
-            />
+        {viewMode === "all" &&
+          (chatRooms.length > 0 ? (
+            <ChatHistory chats={chatRooms} onSelect={selectChat} />
           ) : (
-            <ChatContainer
-              messages={[]}
-              onSend={handleSend}
-            />
-          )
-        )}
+            <ChatContainer messages={[]} onSend={handleSend} />
+          ))}
 
         {viewMode === "chat" && (
-          <ChatContainer
-            messages={activeRoom?.messages ?? []}
-            onSend={handleSend}
-          />
+          <ChatContainer messages={activeRoom?.messages ?? []} onSend={handleSend} />
         )}
 
-        {viewMode === "faq-category" && (
-          <FaqCategory />
-        )}
+        {viewMode === "faq-category" && <FaqCategory />}
 
-        {viewMode === "faq-list" && (
-          <FaqListPage />
-        )}
+        {viewMode === "faq-list" && <FaqListPage />}
 
         <FaqPanel />
       </div>

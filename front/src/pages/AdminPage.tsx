@@ -42,6 +42,7 @@ type AdminFaq = {
   categoryName: string;
   question: string;
   answer: string;
+  link: string | null;
   order: number;
   isActive: boolean;
 };
@@ -53,6 +54,10 @@ type AdminUser = {
   college: string | null;
   department: string | null;
   major: string | null;
+  totalCredits: number | null;
+  majorCredits: number | null;
+  totalVolunteerHours: number | null;
+  loveSharingVolunteerHours: number | null;
   studentId: string | null;
   role: "GUEST" | "STUDENT" | "ADMIN";
   createdAt: string;
@@ -118,6 +123,7 @@ const EMPTY_FAQ_FORM = {
   categoryId: "",
   question: "",
   answer: "",
+  link: "",
   order: "0",
   isActive: true,
 };
@@ -130,6 +136,10 @@ const EMPTY_USER_FORM = {
   college: "",
   department: "",
   major: "",
+  totalCredits: "",
+  majorCredits: "",
+  totalVolunteerHours: "",
+  loveSharingVolunteerHours: "",
   role: "STUDENT" as AdminUser["role"],
 };
 
@@ -296,6 +306,7 @@ export default function AdminPage() {
         categoryId,
         question,
         answer,
+        link: faqForm.link.trim() || null,
         order: Number(faqForm.order) || 0,
         isActive: faqForm.isActive,
       };
@@ -347,6 +358,10 @@ export default function AdminPage() {
           college: userForm.college.trim(),
           department: userForm.department.trim(),
           major: userForm.major.trim(),
+          totalCredits: Number(userForm.totalCredits) || 0,
+          majorCredits: Number(userForm.majorCredits) || 0,
+          totalVolunteerHours: Number(userForm.totalVolunteerHours) || 0,
+          loveSharingVolunteerHours: Number(userForm.loveSharingVolunteerHours) || 0,
           role: userForm.role,
         },
         accessToken
@@ -435,6 +450,10 @@ export default function AdminPage() {
       college: user.college ?? "",
       department: user.department ?? "",
       major: user.major ?? "",
+      totalCredits: user.totalCredits?.toString() ?? "",
+      majorCredits: user.majorCredits?.toString() ?? "",
+      totalVolunteerHours: user.totalVolunteerHours?.toString() ?? "",
+      loveSharingVolunteerHours: user.loveSharingVolunteerHours?.toString() ?? "",
       role: user.role,
     });
   }
@@ -447,7 +466,7 @@ export default function AdminPage() {
             <p className={styles.eyebrow}>DCU Admin Console</p>
             <h1>관리자 운영 페이지</h1>
             <p className={styles.heroText}>
-              사용자, FAQ, 카테고리, 최근 상담 흐름을 한 화면에서 관리할 수 있습니다.
+              사용자, FAQ, 카테고리, 최근 채팅 흐름을 한 화면에서 관리할 수 있습니다.
             </p>
           </div>
           <div className={styles.heroActions}>
@@ -607,6 +626,13 @@ export default function AdminPage() {
                 }
                 placeholder="답변"
               />
+              <input
+                value={faqForm.link}
+                onChange={(event) =>
+                  setFaqForm((prev) => ({ ...prev, link: event.target.value }))
+                }
+                placeholder="Link"
+              />
               <div className={styles.inlineFields}>
                 <input
                   type="number"
@@ -652,6 +678,7 @@ export default function AdminPage() {
                           categoryId: faq.categoryId,
                           question: faq.question,
                           answer: faq.answer,
+                          link: faq.link ?? "",
                           order: String(faq.order),
                           isActive: faq.isActive,
                         })
@@ -675,7 +702,7 @@ export default function AdminPage() {
         </section>
 
         <section className={`${styles.grid} ${styles.activityGrid}`}>
-          <article className={`${styles.panel} ${styles.dashboardPanel}`}>
+          <article className={`${styles.panel} ${styles.dashboardPanel} ${styles.activityPanel}`}>
             <div className={styles.panelHeader}>
               <h2>사용자 관리</h2>
               <div className={styles.headerActions}>
@@ -760,6 +787,56 @@ export default function AdminPage() {
                   disabled={!isEditingUser}
                 />
               </div>
+              <div className={styles.inlineFieldsWide}>
+                <input
+                  type="number"
+                  min="0"
+                  value={userForm.totalCredits}
+                  onChange={(event) =>
+                    setUserForm((prev) => ({ ...prev, totalCredits: event.target.value }))
+                  }
+                  placeholder="전체 학점"
+                  disabled={!isEditingUser}
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={userForm.majorCredits}
+                  onChange={(event) =>
+                    setUserForm((prev) => ({ ...prev, majorCredits: event.target.value }))
+                  }
+                  placeholder="전공 학점"
+                  disabled={!isEditingUser}
+                />
+              </div>
+              <div className={styles.inlineFieldsWide}>
+                <input
+                  type="number"
+                  min="0"
+                  value={userForm.totalVolunteerHours}
+                  onChange={(event) =>
+                    setUserForm((prev) => ({
+                      ...prev,
+                      totalVolunteerHours: event.target.value,
+                    }))
+                  }
+                  placeholder="총 봉사시간"
+                  disabled={!isEditingUser}
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={userForm.loveSharingVolunteerHours}
+                  onChange={(event) =>
+                    setUserForm((prev) => ({
+                      ...prev,
+                      loveSharingVolunteerHours: event.target.value,
+                    }))
+                  }
+                  placeholder="사랑나눔봉사시간"
+                  disabled={!isEditingUser}
+                />
+              </div>
               <button className={styles.primaryButton} disabled={saving || !isEditingUser}>
                 사용자 정보 저장
               </button>
@@ -809,16 +886,16 @@ export default function AdminPage() {
             </div>
           </article>
 
-          <article className={`${styles.panel} ${styles.dashboardPanel}`}>
+          <article className={`${styles.panel} ${styles.dashboardPanel} ${styles.activityPanel}`}>
             <div className={styles.panelHeader}>
-              <h2>최근 상담 내역</h2>
+              <h2>최근 채팅 내역</h2>
               <div className={styles.chatTools}>
                 <span className={styles.muted}>최신 30개</span>
                 <input
                   className={styles.searchInput}
                   value={chatSearch}
                   onChange={(event) => setChatSearch(event.target.value)}
-                  placeholder="상담 검색"
+                  placeholder="채팅 검색"
                   type="search"
                 />
               </div>
@@ -845,7 +922,7 @@ export default function AdminPage() {
                 <div className={styles.emptyState}>검색 결과가 없습니다.</div>
               )}
               {!loading && chats.length === 0 && (
-                <div className={styles.emptyState}>최근 상담 내역이 없습니다.</div>
+                <div className={styles.emptyState}>최근 채팅 내역이 없습니다.</div>
               )}
             </div>
           </article>

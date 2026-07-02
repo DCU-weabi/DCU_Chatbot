@@ -5,7 +5,7 @@
   margin-bottom: 10px;
   font-size: 14px;
   line-height: 1.4;
-   animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.2s ease;
 }
 
 .user {
@@ -16,8 +16,73 @@
 
 .chatbot {
   border: 1px solid var(--dcu-blue);
-  color:var(--dcu-blue);
+  color:#000;
   margin-right: auto;
+}
+
+.content{
+  white-space: pre-wrap;  
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.5;
+}
+
+.pending {
+  position: relative;
+  overflow: hidden;
+}
+
+.pending::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  animation: pendingSweep 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pendingContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 22px;
+}
+
+.pendingLabel {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pendingDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: pendingBounce 1.2s ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 8px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 @keyframes fadeIn {
@@ -28,6 +93,28 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes pendingBounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes pendingSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
   }
 }
 

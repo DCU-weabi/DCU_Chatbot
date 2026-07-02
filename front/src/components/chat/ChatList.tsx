@@ -42,6 +42,8 @@ export default function ChatList({ messages }: Props) {
                 id={msg.id}
                 role={msg.role}
                 content={msg.content}
+                link={msg.link}
+                isPending={msg.isPending}
               />
             )}
 

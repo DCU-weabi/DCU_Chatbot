@@ -1,0 +1,2 @@
+ALTER TABLE `ChatMessage`
+    ADD COLUMN `link` VARCHAR(1000) NULL;

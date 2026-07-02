@@ -1,5 +1,12 @@
 {
   "title": "FAQ",
-  "loading": "로딩중",
-  "category": "목록"
+  "loading": "불러오는 중...",
+  "category": "카테고리",
+  "hint": "자주 묻는 질문",
+  "panelEmpty": "등록된 FAQ가 없습니다.",
+  "reload": "다시 불러오기",
+  "listDescription": "질문을 선택하면 채팅창에 답변이 표시됩니다.",
+  "listEmpty": "해당 카테고리에 등록된 질문이 없습니다.",
+  "categoryDescription": "카테고리를 선택하면 관련 질문을 볼 수 있어요.",
+  "categoryEmpty": "아직 등록된 카테고리가 없습니다."
 }

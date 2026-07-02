@@ -1,5 +1,12 @@
 {
   "title": "常見問題",
-  "loading": "載入中",
-  "category": "分類"
+  "loading": "載入中...",
+  "category": "分類",
+  "hint": "常見問題",
+  "panelEmpty": "目前沒有已登錄的 FAQ。",
+  "reload": "重新載入",
+  "listDescription": "選擇問題後，答案會顯示在聊天視窗中。",
+  "listEmpty": "此分類下沒有已登錄的問題。",
+  "categoryDescription": "選擇分類後，可以查看相關問題。",
+  "categoryEmpty": "目前尚未登錄任何分類。"
 }

@@ -37,6 +37,7 @@ const BodySchema = z.object({
           z.object({
             role: z.enum(["user", "chatbot"]),
             content: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
+            link: z.string().trim().max(1000).nullable().optional(),
           })
         )
         .default([]),
@@ -98,6 +99,7 @@ export async function POST(req: Request) {
               chatRoomId: createdRoom.id,
               sender: m.role === "chatbot" ? "AI" : "USER",
               content: m.content,
+              link: m.link?.trim() || null,
             })),
           });
         }

@@ -54,7 +54,7 @@ export default function ChatHistory({ chats = [], onSelect }: Props) {
               await clearAllChats();
             }}
           >
-            전체 삭제
+            {t("deleteAll")}
           </button>
         )}
       </div>

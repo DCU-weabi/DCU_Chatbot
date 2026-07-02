@@ -27,17 +27,21 @@ enum Sender {
 // Auth / User
 // ==============================
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  college      String?
-  department   String?
-  major        String?
-  passwordHash String
-  studentId    String?
-  role         Role     @default(GUEST)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                       String   @id @default(cuid())
+  email                    String   @unique
+  name                     String?
+  college                  String?
+  department               String?
+  major                    String?
+  totalCredits             Int?
+  majorCredits             Int?
+  totalVolunteerHours      Int?
+  loveSharingVolunteerHours Int?
+  passwordHash             String
+  studentId                String?
+  role                     Role     @default(GUEST)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 
   refreshTokens RefreshToken[]
   chatRooms     ChatRoom[]
@@ -111,6 +115,7 @@ model ChatMessage {
   chatRoomId String
   sender     Sender
   content    String   @db.LongText
+  link       String?  @db.VarChar(1000)
   createdAt  DateTime @default(now())
 
   chatRoom ChatRoom @relation(fields: [chatRoomId], references: [id], onDelete: Cascade)
@@ -128,7 +133,8 @@ model FaqCategory {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  faqs Faq[]
+  faqs         Faq[]
+  translations FaqCategoryTranslation[]
 
   @@index([order])
 }
@@ -136,15 +142,44 @@ model FaqCategory {
 model Faq {
   id         String   @id @default(cuid())
   categoryId String
-  question   String
-  answer     String
+  question   String   @db.Text
+  answer     String   @db.LongText
+  link       String?  @db.VarChar(1000)
   isActive   Boolean  @default(true)
   order      Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  category FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  category     FaqCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  translations FaqTranslation[]
 
   @@index([categoryId, order])
   @@index([isActive])
+}
+
+model FaqCategoryTranslation {
+  categoryId String
+  lang       String   @db.VarChar(16)
+  title      String   @db.VarChar(255)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, lang])
+  @@index([lang])
+}
+
+model FaqTranslation {
+  faqId     String
+  lang      String   @db.VarChar(16)
+  question  String   @db.Text
+  answer    String   @db.LongText
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  faq Faq @relation(fields: [faqId], references: [id], onDelete: Cascade)
+
+  @@id([faqId, lang])
+  @@index([lang])
 }

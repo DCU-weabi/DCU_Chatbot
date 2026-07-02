@@ -1,6 +1,8 @@
 .page {
   min-height: 100vh;
-  --admin-panel-height: clamp(640px, 68vh, 720px);
+  --admin-panel-height: clamp(700px, 74vh, 820px);
+  --admin-form-panel-height: clamp(860px, 88vh, 1040px);
+  --admin-user-panel-height: clamp(900px, 92vh, 1100px);
   color: #132238;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.92)),
@@ -170,6 +172,11 @@
 
 .managementPanel {
   min-height: 0;
+  height: var(--admin-form-panel-height);
+}
+
+.activityPanel {
+  height: var(--admin-user-panel-height);
 }
 
 .panelHeader {
@@ -688,6 +695,11 @@
   }
 
   .dashboardPanel {
+    height: auto;
+  }
+
+  .managementPanel,
+  .activityPanel {
     height: auto;
   }
 

@@ -10,6 +10,8 @@ export interface ChatMessage {
   id: string;
   role: MessageRole;
   content: string;
+  link?: string | null;
+  isPending?: boolean;
   files?: ChatFile[];
 }
 

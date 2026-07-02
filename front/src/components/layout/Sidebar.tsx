@@ -139,11 +139,35 @@ export default function Sidebar({
             </div>
           )}
 
+          {isLoggedIn && (
+            <button
+              type="button"
+              className={styles.profileShortcut}
+              onClick={() => {
+                navigate("/mypage");
+                onClose();
+              }}
+            >
+              {t("myPage", { ns: "sidebar" })}
+            </button>
+          )}
+
           <Button onClick={handleAuthClick} className={styles.mobileLogout}>
             {isLoggedIn ? t("logout", { ns: "auth" }) : t("login", { ns: "auth" })}
           </Button>
 
-          <UserProfile className={styles.userprofile} />
+          <button
+            type="button"
+            className={styles.profileButton}
+            onClick={() => {
+              if (!isLoggedIn) return;
+              navigate("/mypage");
+              onClose();
+            }}
+            disabled={!isLoggedIn}
+          >
+            <UserProfile className={styles.userProfile} />
+          </button>
         </div>
       </aside>
 

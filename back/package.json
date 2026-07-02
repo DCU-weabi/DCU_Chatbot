@@ -11,12 +11,16 @@
     "ai:ssh": "powershell -ExecutionPolicy Bypass -File scripts/test-ai-ssh.ps1",
     "ai:health": "powershell -ExecutionPolicy Bypass -File scripts/check-ai-health.ps1",
     "ai:test": "powershell -ExecutionPolicy Bypass -File scripts/test-ai-answer.ps1",
+    "import:faq": "tsx scripts/import-faq-csv.ts",
     "lint": "eslint . --ext .ts,.tsx --max-warnings=0",
     "lint:fix": "eslint . --ext .ts,.tsx --fix",
     "format": "prettier . --check",
     "format:fix": "prettier . --write",
     "seed": "tsx prisma/seed.ts",
     "prepare": "husky"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

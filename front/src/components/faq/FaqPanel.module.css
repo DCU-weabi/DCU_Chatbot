@@ -1,19 +1,17 @@
 .panel {
   width: 260px;
+  min-height: 0;
   background-color: var(--dcu-white);
   border: 1px solid var(--dcu-profile);
   border-radius: 8px;
   padding: 12px;
-  overflow-y: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.panel::-webkit-scrollbar {
-  display: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .header {
+  flex: 0 0 auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -38,9 +36,18 @@
 }
 
 .list {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   gap: 6px;
+  overflow-y: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
 }
 
 .question {

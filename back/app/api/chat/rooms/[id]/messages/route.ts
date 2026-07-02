@@ -63,6 +63,7 @@ export async function GET(
         id: true,
         sender: true,
         content: true,
+        link: true,
         createdAt: true,
       },
     });

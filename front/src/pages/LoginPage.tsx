@@ -88,7 +88,7 @@ export default function LoginPage() {
             alt="DCU Logo"
             className={styles.logo}
           />
-          <h1>대구가톨릭대학교</h1>
+          <h1>DCU 컴퓨터소프트웨어학부</h1>
         </div>
 
         <p className={styles.subtitle}>
