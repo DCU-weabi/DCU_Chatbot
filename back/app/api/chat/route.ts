@@ -639,10 +639,6 @@ export async function POST(req: Request) {
     const authed = await getUserFromRequest(req);
     const isMember = authed?.role === "STUDENT";
 
-    console.log("AUTH_HEADER =", req.headers.get("authorization"));
-    console.log("AUTH_USER =", authed);
-    console.log("IS_MEMBER =", isMember);
-
     const guestSessionId = !isMember ? sessionId : undefined;
     if (!isMember && !guestSessionId) {
       return withCors(bad("게스트는 sessionId가 필요합니다.", 400, "SESSION_REQUIRED"));
