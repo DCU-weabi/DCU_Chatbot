@@ -1,8 +1,6 @@
 $ErrorActionPreference = "Stop"
+. "$PSScriptRoot\ai-ssh-env.ps1"
 
-$remoteHost = "AI_SSH_HOST"
-$remotePort = AI_SSH_PORT
-$remoteUser = "AI_SSH_USER"
 $localPort = 8000
 $remoteTargetHost = "127.0.0.1"
 $remoteTargetPort = 8000
@@ -17,6 +15,6 @@ ssh `
   -o ExitOnForwardFailure=yes `
   -o ServerAliveInterval=30 `
   -o ServerAliveCountMax=3 `
-  -o StrictHostKeyChecking=no `
+  -o StrictHostKeyChecking=accept-new `
   -p $remotePort `
   "${remoteUser}@${remoteHost}"
