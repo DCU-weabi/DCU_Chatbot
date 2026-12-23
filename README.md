@@ -4,9 +4,21 @@
 
 - 기간: 2025.09 ~ 2026.06 (캡스톤디자인)
 - 수상: RISE AI.DX 부문 최우수상
-- 팀 구성: 프론트엔드·백엔드 / AI(RAG 엔진)
+- 팀 구성: 프론트엔드·백엔드 2명 / AI(RAG 엔진)
 
-<!-- 시연 화면: 채팅, FAQ, 관리자 페이지 스크린샷이나 GIF를 여기에 넣는다 -->
+## 화면
+
+| 채팅 · FAQ | 다국어 (English) |
+| --- | --- |
+| ![채팅 화면](docs/screenshots/01-chat.png) | ![영어 화면](docs/screenshots/02-multilingual.png) |
+| **마이페이지** | **관리자** |
+| ![마이페이지](docs/screenshots/03-mypage.png) | ![관리자 페이지](docs/screenshots/04-admin.png) |
+
+<p align="center">
+  <img src="docs/screenshots/05-mobile.png" alt="모바일 화면" width="260" />
+  <br />
+  <sub>모바일 (반응형)</sub>
+</p>
 
 ## 주요 기능
 
@@ -102,6 +114,6 @@ AI 서버 없이 화면과 흐름만 확인하려면 `back/.env`에 `USE_FAKE_AI
 
 | 이름 | 역할 |
 | --- | --- |
-| 은은솔 ([@euneunsol](https://github.com/euneunsol)) | 프론트엔드 전반, 백엔드 API(인증·로그인 제외), FAQ CRUD, AI 서버 연동 |
-| 이나경 ([@lnag123](https://github.com/lnag123)) | <!-- 담당 내용 --> |
+| 은은솔 ([@euneunsol](https://github.com/euneunsol)) | 프로젝트 초기 구성, 프론트엔드 전반(역할 선택·로그인·채팅·FAQ·마이페이지·관리자 화면, 5개 언어 적용), 백엔드 기능 확장(FAQ·카테고리 CRUD, 관리자 API, 게스트 대화 이전, FAQ 다국어), AI 서버 연동과 장애 대응 |
+| 이나경 ([@lnag123](https://github.com/lnag123)) | 백엔드 초기 구성, 인증(회원가입·이메일 인증·로그인·토큰 재발급), 채팅 API 초기 구현, DB 스키마 설계 |
 | AI 팀 | RAG 검색·답변 엔진, 모델 학습 |
